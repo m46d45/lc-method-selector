@@ -1074,6 +1074,12 @@ a:hover {
   gap: 0.5rem;
 }
 
+.usage-stats {
+  flex-basis: 100%;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 .toast {
   position: fixed;
   right: 1.25rem;

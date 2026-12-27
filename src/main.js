@@ -14,6 +14,12 @@ import {
   generateDecisionTraceJson,
   generateDecisionTraceMarkdown
 } from './report.js';
+import {
+  formatCount,
+  loadUsageStats,
+  incrementAnalysisCountOnce,
+  createAnalysisKey
+} from './usageStats.js';
 
 const MAX_FREE_TEXT = 600;
 
@@ -70,6 +76,13 @@ const state = {
   selectedDemoIndex: '',
   toastMessage: ''
 };
+
+const usageStats = {
+  visits: null,
+  analyses: null
+};
+
+const countedAnalysisKeysInPage = new Set();
 
 let toastTimer = null;
 
@@ -1476,6 +1489,9 @@ function renderFooter() {
         <span>
           Alur Baku: <code>GJL → 5 Whys → AKR → FIL/PRN → MTD + LCI (OPS/ORG/COM) + REF</code>
         </span>
+        <span class="usage-stats" aria-label="Statistik pemakaian">
+          Pengunjung: ${formatCount(usageStats.visits)} · Analisis selesai: ${formatCount(usageStats.analyses)}
+        </span>
       </div>
     </footer>
   `;
@@ -1523,6 +1539,29 @@ document.addEventListener('click', async (event) => {
     if (targetStep === 3) state.hasVisitedStep3 = true;
     state.currentStep = targetStep;
     render();
+    if (targetStep === 4) {
+      const analysisKey = createAnalysisKey({
+        selectedGjlIds: state.selectedGjlIds,
+        confirmedAkrIds: state.confirmedAkrIds,
+        vrkAnswers: state.vrkAnswers,
+        fiveWhys: getActiveWhysForReport()
+      });
+      if (countedAnalysisKeysInPage.has(analysisKey)) return;
+      countedAnalysisKeysInPage.add(analysisKey);
+      incrementAnalysisCountOnce({
+        selectedGjlIds: state.selectedGjlIds,
+        confirmedAkrIds: state.confirmedAkrIds,
+        vrkAnswers: state.vrkAnswers,
+        fiveWhys: getActiveWhysForReport()
+      }).then((value) => {
+        if (value !== null) {
+          usageStats.analyses = value;
+          render();
+        } else {
+          countedAnalysisKeysInPage.delete(analysisKey);
+        }
+      });
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
     return;
   }
@@ -1884,3 +1923,8 @@ document.addEventListener('input', (event) => {
 // Initial render + non-blocking AI availability probe
 render();
 probeAiStatus();
+loadUsageStats().then((stats) => {
+  usageStats.visits = stats.visits;
+  usageStats.analyses = stats.analyses;
+  render();
+});
