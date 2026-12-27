@@ -1,0 +1,1335 @@
+{
+  "schema_version": "sprint2-dataset-uji-v1.0",
+  "generated_date": "2026-12-27",
+  "author": "Els · LC",
+  "source_kb": "04-basis-pengetahuan-lc-sprint1-v1.json",
+  "total_cases": 10,
+  "cases": [
+    {
+      "id": "UJI-01",
+      "kategori": "OPS murni — Making-Do & Rencana Mingguan Meleset",
+      "konteks_proyek": "Gedung perkantoran 12 lantai — Site Manager",
+      "keluhan_pengguna": "Tiap rapat mingguan targetnya selalu meleset jauh padahal bar chart utama sudah rinci. Mandor sering saya suruh mulai kerja dulu di lantai 5 walau gambar shop drawing MEP belum final dan sebagian material belum turun, yang penting tukang tidak menganggur. Akibatnya kerja sering mandek di tengah jalan dan tidak ada yang tahu persis kenapa rencana minggu lalu gagal.",
+      "expected_gjl_ids": [
+        "GJL-01",
+        "GJL-02"
+      ],
+      "expected_vrk_yes": [
+        "VRK-01a",
+        "VRK-02a",
+        "VRK-02b"
+      ],
+      "expected_akr_ids": [
+        "AKR-01",
+        "AKR-02",
+        "AKR-03",
+        "AKR-15"
+      ],
+      "guardrail_check": "Harus memetakan ke GJL-01 dan GJL-02; dilarang menyebut LPS atau metode lain di Tahap 1.",
+      "deterministic_expected": {
+        "fil_ids": [
+          "FIL-01",
+          "FIL-03"
+        ],
+        "prn_primer": [
+          "PRN-02",
+          "PRN-03",
+          "PRN-10",
+          "PRN-12",
+          "PRN-15"
+        ],
+        "prn_pendukung": [
+          "PRN-07",
+          "PRN-09",
+          "PRN-11"
+        ],
+        "escalations": [],
+        "ops_top_4": [
+          {
+            "mtd_id": "MTD-01",
+            "nama": "Last Planner System (LPS)",
+            "ranah": "OPS",
+            "score": 14,
+            "hits_pp": [
+              "PRN-10",
+              "PRN-03",
+              "PRN-15",
+              "PRN-12"
+            ],
+            "hits_ps": [
+              "PRN-02"
+            ],
+            "hits_sp": [
+              "PRN-09"
+            ]
+          },
+          {
+            "mtd_id": "MTD-10",
+            "nama": "First Run Studies (FRS) & Standardized Work",
+            "ranah": "OPS",
+            "score": 9,
+            "hits_pp": [
+              "PRN-03",
+              "PRN-12"
+            ],
+            "hits_ps": [
+              "PRN-02",
+              "PRN-15"
+            ],
+            "hits_sp": [
+              "PRN-11"
+            ]
+          },
+          {
+            "mtd_id": "MTD-13",
+            "nama": "Lean–BIM Production Control & Visual Coordination",
+            "ranah": "OPS",
+            "score": 9,
+            "hits_pp": [
+              "PRN-10",
+              "PRN-03"
+            ],
+            "hits_ps": [
+              "PRN-02"
+            ],
+            "hits_sp": [
+              "PRN-07",
+              "PRN-11"
+            ]
+          },
+          {
+            "mtd_id": "MTD-12",
+            "nama": "A3 Problem Solving & Structured Kaizen",
+            "ranah": "OPS",
+            "score": 8,
+            "hits_pp": [
+              "PRN-15",
+              "PRN-12"
+            ],
+            "hits_ps": [
+              "PRN-02"
+            ],
+            "hits_sp": [
+              "PRN-07"
+            ]
+          }
+        ],
+        "non_ops_top_3": [
+          {
+            "mtd_id": "MTD-16",
+            "nama": "Big Room (Obeya) Colocation",
+            "ranah": "ORG",
+            "score": 7,
+            "hits_pp": [
+              "PRN-15"
+            ],
+            "hits_ps": [
+              "PRN-10",
+              "PRN-02",
+              "PRN-12"
+            ],
+            "hits_sp": [
+              "PRN-07"
+            ]
+          },
+          {
+            "mtd_id": "MTD-14",
+            "nama": "Choosing by Advantages (CBA)",
+            "ranah": "ORG",
+            "score": 6,
+            "hits_pp": [
+              "PRN-15"
+            ],
+            "hits_ps": [
+              "PRN-02",
+              "PRN-12"
+            ],
+            "hits_sp": [
+              "PRN-07"
+            ]
+          },
+          {
+            "mtd_id": "MTD-17",
+            "nama": "Target Value Design / Delivery (TVD)",
+            "ranah": "COM",
+            "score": 5,
+            "hits_pp": [
+              "PRN-02"
+            ],
+            "hits_ps": [
+              "PRN-15",
+              "PRN-12"
+            ],
+            "hits_sp": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "UJI-02",
+      "kategori": "OPS murni — Trade Stacking & WIP Menumpuk di Pekerjaan Repetitif",
+      "konteks_proyek": "Rusunawa 8 lantai (pekerjaan arsitektur repetitif) — Pelaksana Finishing",
+      "keluhan_pengguna": "Di lantai 2 sampai lantai 6 semua sudah dibuka barengan, tapi belum ada satu lantai pun yang benar-benar siap serah terima. Regu plester, keramik, plafon, dan cat saling tubrukan di ruangan yang sama karena regu sebelumnya keluar sebelum tuntas. Pekerjaan setengah jadi menumpuk di mana-mana.",
+      "expected_gjl_ids": [
+        "GJL-03",
+        "GJL-04"
+      ],
+      "expected_vrk_yes": [
+        "VRK-03a",
+        "VRK-03b",
+        "VRK-04a"
+      ],
+      "expected_akr_ids": [
+        "AKR-05",
+        "AKR-04",
+        "AKR-01",
+        "AKR-06"
+      ],
+      "guardrail_check": "Harus menangkap GJL-03 (trade stacking) dan GJL-04 (WIP tinggi); dilarang langsung menyarankan Takt.",
+      "deterministic_expected": {
+        "fil_ids": [
+          "FIL-01",
+          "FIL-02",
+          "FIL-03"
+        ],
+        "prn_primer": [
+          "PRN-02",
+          "PRN-03",
+          "PRN-05",
+          "PRN-08",
+          "PRN-09",
+          "PRN-10"
+        ],
+        "prn_pendukung": [
+          "PRN-04",
+          "PRN-07",
+          "PRN-13"
+        ],
+        "escalations": [],
+        "ops_top_4": [
+          {
+            "mtd_id": "MTD-07",
+            "nama": "Lean Logistics & Just-in-Time (JIT) Delivery",
+            "ranah": "OPS",
+            "score": 13,
+            "hits_pp": [
+              "PRN-08",
+              "PRN-02",
+              "PRN-09"
+            ],
+            "hits_ps": [
+              "PRN-05",
+              "PRN-03",
+              "PRN-10"
+            ],
+            "hits_sp": [
+              "PRN-04"
+            ]
+          },
+          {
+            "mtd_id": "MTD-02",
+            "nama": "Takt Planning and Takt Control (TPTC)",
+            "ranah": "OPS",
+            "score": 12,
+            "hits_pp": [
+              "PRN-08",
+              "PRN-03",
+              "PRN-09"
+            ],
+            "hits_ps": [
+              "PRN-10",
+              "PRN-02"
+            ],
+            "hits_sp": [
+              "PRN-04"
+            ]
+          },
+          {
+            "mtd_id": "MTD-01",
+            "nama": "Last Planner System (LPS)",
+            "ranah": "OPS",
+            "score": 11,
+            "hits_pp": [
+              "PRN-03",
+              "PRN-10",
+              "PRN-09"
+            ],
+            "hits_ps": [
+              "PRN-08",
+              "PRN-02"
+            ],
+            "hits_sp": []
+          },
+          {
+            "mtd_id": "MTD-13",
+            "nama": "Lean–BIM Production Control & Visual Coordination",
+            "ranah": "OPS",
+            "score": 10,
+            "hits_pp": [
+              "PRN-03",
+              "PRN-10"
+            ],
+            "hits_ps": [
+              "PRN-08",
+              "PRN-02"
+            ],
+            "hits_sp": [
+              "PRN-07",
+              "PRN-13"
+            ]
+          }
+        ],
+        "non_ops_top_3": [
+          {
+            "mtd_id": "MTD-16",
+            "nama": "Big Room (Obeya) Colocation",
+            "ranah": "ORG",
+            "score": 5,
+            "hits_pp": [],
+            "hits_ps": [
+              "PRN-08",
+              "PRN-10",
+              "PRN-02"
+            ],
+            "hits_sp": [
+              "PRN-07",
+              "PRN-04"
+            ]
+          },
+          {
+            "mtd_id": "MTD-17",
+            "nama": "Target Value Design / Delivery (TVD)",
+            "ranah": "COM",
+            "score": 3,
+            "hits_pp": [
+              "PRN-02"
+            ],
+            "hits_ps": [],
+            "hits_sp": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "UJI-03",
+      "kategori": "OPS murni — Alat Berat Mengantre & Ketidakseimbangan Kapasitas",
+      "konteks_proyek": "Pembangunan jalan tol / pekerjaan tanah & pengecoran — Kepala Lapangan",
+      "keluhan_pengguna": "Dump truck dan mixer beton sering antre panjang di akses proyek sementara excavator atau pompa beton di sisi lain kadang diam menunggu. Kapasitas alat antarpekerjaan tidak pas, dan karena jadwal alat dipaksa penuh hampir 100%, telat sedikit saja di satu titik langsung bikin antrean merembet ke seluruh regu.",
+      "expected_gjl_ids": [
+        "GJL-05"
+      ],
+      "expected_vrk_yes": [
+        "VRK-05a",
+        "VRK-05c"
+      ],
+      "expected_akr_ids": [
+        "AKR-08",
+        "AKR-07"
+      ],
+      "guardrail_check": "Fokus ke GJL-05; pada Tahap 2 VRK-05a dan VRK-05c harus membedakan masalah buffer/utilisasi (AKR-08) dan bottleneck/kapasitas (AKR-07).",
+      "deterministic_expected": {
+        "fil_ids": [
+          "FIL-01",
+          "FIL-02"
+        ],
+        "prn_primer": [
+          "PRN-03",
+          "PRN-08",
+          "PRN-13"
+        ],
+        "prn_pendukung": [
+          "PRN-04"
+        ],
+        "escalations": [],
+        "ops_top_4": [
+          {
+            "mtd_id": "MTD-02",
+            "nama": "Takt Planning and Takt Control (TPTC)",
+            "ranah": "OPS",
+            "score": 7,
+            "hits_pp": [
+              "PRN-03",
+              "PRN-08"
+            ],
+            "hits_ps": [],
+            "hits_sp": [
+              "PRN-04"
+            ]
+          },
+          {
+            "mtd_id": "MTD-11",
+            "nama": "Work Structuring (Integrated Product–Process Design)",
+            "ranah": "OPS",
+            "score": 7,
+            "hits_pp": [
+              "PRN-08",
+              "PRN-13"
+            ],
+            "hits_ps": [
+              "PRN-03"
+            ],
+            "hits_sp": []
+          },
+          {
+            "mtd_id": "MTD-13",
+            "nama": "Lean–BIM Production Control & Visual Coordination",
+            "ranah": "OPS",
+            "score": 7,
+            "hits_pp": [
+              "PRN-03",
+              "PRN-13"
+            ],
+            "hits_ps": [
+              "PRN-08"
+            ],
+            "hits_sp": []
+          },
+          {
+            "mtd_id": "MTD-03",
+            "nama": "Location-Based Management System (LBMS)",
+            "ranah": "OPS",
+            "score": 6,
+            "hits_pp": [
+              "PRN-03",
+              "PRN-08"
+            ],
+            "hits_ps": [],
+            "hits_sp": []
+          }
+        ],
+        "non_ops_top_3": []
+      }
+    },
+    {
+      "id": "UJI-04",
+      "kategori": "OPS murni — Batch Besar & Waktu Persiapan Bekisting Panjang",
+      "konteks_proyek": "Struktur beton gedung rumah sakit — Site Engineer Struktur",
+      "keluhan_pengguna": "Kami baru serahkan area bekisting dan pembesian kalau satu lantai penuh sudah selesai sekaligus. Bongkar-pasang bekisting dan setel ulang alat makan waktu lama sekali karena belum ada urutan baku. Begitu ada perubahan kecil di lapangan, seluruh lantai ikut tertahan lama.",
+      "expected_gjl_ids": [
+        "GJL-06"
+      ],
+      "expected_vrk_yes": [
+        "VRK-06a",
+        "VRK-06b"
+      ],
+      "expected_akr_ids": [
+        "AKR-09",
+        "AKR-12"
+      ],
+      "guardrail_check": "Harus memetakan ke GJL-06 (batch besar & setup time panjang); memastikan PRN-04 dan PRN-06 muncul di Tahap 3.",
+      "deterministic_expected": {
+        "fil_ids": [
+          "FIL-01",
+          "FIL-02"
+        ],
+        "prn_primer": [
+          "PRN-02",
+          "PRN-04",
+          "PRN-05",
+          "PRN-06"
+        ],
+        "prn_pendukung": [
+          "PRN-07",
+          "PRN-08",
+          "PRN-14"
+        ],
+        "escalations": [],
+        "ops_top_4": [
+          {
+            "mtd_id": "MTD-04",
+            "nama": "Value Stream Mapping (VSM)",
+            "ranah": "OPS",
+            "score": 9,
+            "hits_pp": [
+              "PRN-04",
+              "PRN-02"
+            ],
+            "hits_ps": [
+              "PRN-05"
+            ],
+            "hits_sp": [
+              "PRN-08",
+              "PRN-07"
+            ]
+          },
+          {
+            "mtd_id": "MTD-07",
+            "nama": "Lean Logistics & Just-in-Time (JIT) Delivery",
+            "ranah": "OPS",
+            "score": 9,
+            "hits_pp": [
+              "PRN-04",
+              "PRN-02"
+            ],
+            "hits_ps": [
+              "PRN-06",
+              "PRN-05"
+            ],
+            "hits_sp": [
+              "PRN-08"
+            ]
+          },
+          {
+            "mtd_id": "MTD-11",
+            "nama": "Work Structuring (Integrated Product–Process Design)",
+            "ranah": "OPS",
+            "score": 9,
+            "hits_pp": [
+              "PRN-06",
+              "PRN-05"
+            ],
+            "hits_ps": [
+              "PRN-04",
+              "PRN-02"
+            ],
+            "hits_sp": [
+              "PRN-08"
+            ]
+          },
+          {
+            "mtd_id": "MTD-05",
+            "nama": "5S Workplace Organization",
+            "ranah": "OPS",
+            "score": 8,
+            "hits_pp": [
+              "PRN-02",
+              "PRN-05"
+            ],
+            "hits_ps": [],
+            "hits_sp": [
+              "PRN-07",
+              "PRN-14"
+            ]
+          }
+        ],
+        "non_ops_top_3": [
+          {
+            "mtd_id": "MTD-16",
+            "nama": "Big Room (Obeya) Colocation",
+            "ranah": "ORG",
+            "score": 5,
+            "hits_pp": [
+              "PRN-04"
+            ],
+            "hits_ps": [
+              "PRN-02"
+            ],
+            "hits_sp": [
+              "PRN-07"
+            ]
+          },
+          {
+            "mtd_id": "MTD-15",
+            "nama": "Set-Based Design (SBD)",
+            "ranah": "ORG",
+            "score": 4,
+            "hits_pp": [
+              "PRN-06"
+            ],
+            "hits_ps": [
+              "PRN-02"
+            ],
+            "hits_sp": []
+          },
+          {
+            "mtd_id": "MTD-17",
+            "nama": "Target Value Design / Delivery (TVD)",
+            "ranah": "COM",
+            "score": 4,
+            "hits_pp": [
+              "PRN-02"
+            ],
+            "hits_ps": [
+              "PRN-06"
+            ],
+            "hits_sp": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "UJI-05",
+      "kategori": "OPS + COM (Eskalasi Komersial) — Material Menumpuk & Pengadaan Harga Terendah",
+      "konteks_proyek": "Proyek gedung di lahan sempit pusat kota — Logistik & Pengadaan",
+      "keluhan_pengguna": "Gudang dan bahu proyek penuh keramik serta besi karena kantor pusat beli sekaligus dalam jumlah besar supaya dapat diskon harga satuan termurah. Material akhirnya dipindah berkali-kali, sebagian pecah, dan pengiriman precast dari pabrik sering tidak cocok dengan zona yang siap pasang.",
+      "expected_gjl_ids": [
+        "GJL-07",
+        "GJL-08"
+      ],
+      "expected_vrk_yes": [
+        "VRK-07a",
+        "VRK-07b",
+        "VRK-08a"
+      ],
+      "expected_akr_ids": [
+        "AKR-10",
+        "AKR-11",
+        "AKR-12",
+        "AKR-20"
+      ],
+      "guardrail_check": "Wajib memicu eskalasi COM (AKR-20) di Tahap 2–4 agar pengguna diperingatkan soal pola pengadaan harga terendah.",
+      "deterministic_expected": {
+        "fil_ids": [
+          "FIL-01",
+          "FIL-02",
+          "FIL-03"
+        ],
+        "prn_primer": [
+          "PRN-01",
+          "PRN-02",
+          "PRN-05",
+          "PRN-07",
+          "PRN-09",
+          "PRN-16"
+        ],
+        "prn_pendukung": [
+          "PRN-03",
+          "PRN-08",
+          "PRN-14"
+        ],
+        "escalations": [
+          {
+            "akr_id": "AKR-20",
+            "ranah_lci": "COM"
+          }
+        ],
+        "ops_top_4": [
+          {
+            "mtd_id": "MTD-04",
+            "nama": "Value Stream Mapping (VSM)",
+            "ranah": "OPS",
+            "score": 12,
+            "hits_pp": [
+              "PRN-02",
+              "PRN-07",
+              "PRN-01"
+            ],
+            "hits_ps": [
+              "PRN-05",
+              "PRN-16"
+            ],
+            "hits_sp": [
+              "PRN-08"
+            ]
+          },
+          {
+            "mtd_id": "MTD-07",
+            "nama": "Lean Logistics & Just-in-Time (JIT) Delivery",
+            "ranah": "OPS",
+            "score": 11,
+            "hits_pp": [
+              "PRN-09",
+              "PRN-02",
+              "PRN-16"
+            ],
+            "hits_ps": [
+              "PRN-05"
+            ],
+            "hits_sp": [
+              "PRN-08"
+            ]
+          },
+          {
+            "mtd_id": "MTD-05",
+            "nama": "5S Workplace Organization",
+            "ranah": "OPS",
+            "score": 10,
+            "hits_pp": [
+              "PRN-02",
+              "PRN-07",
+              "PRN-05"
+            ],
+            "hits_ps": [],
+            "hits_sp": [
+              "PRN-14"
+            ]
+          },
+          {
+            "mtd_id": "MTD-08",
+            "nama": "Kanban Material Pull System",
+            "ranah": "OPS",
+            "score": 10,
+            "hits_pp": [
+              "PRN-09",
+              "PRN-02",
+              "PRN-07"
+            ],
+            "hits_ps": [
+              "PRN-05"
+            ],
+            "hits_sp": []
+          }
+        ],
+        "non_ops_top_3": [
+          {
+            "mtd_id": "MTD-14",
+            "nama": "Choosing by Advantages (CBA)",
+            "ranah": "ORG",
+            "score": 10,
+            "hits_pp": [
+              "PRN-07",
+              "PRN-16",
+              "PRN-01"
+            ],
+            "hits_ps": [
+              "PRN-02"
+            ],
+            "hits_sp": []
+          },
+          {
+            "mtd_id": "MTD-17",
+            "nama": "Target Value Design / Delivery (TVD)",
+            "ranah": "COM",
+            "score": 10,
+            "hits_pp": [
+              "PRN-02",
+              "PRN-16",
+              "PRN-01"
+            ],
+            "hits_ps": [
+              "PRN-07"
+            ],
+            "hits_sp": []
+          },
+          {
+            "mtd_id": "MTD-18",
+            "nama": "Integrated Project Delivery (IPD / IFOA)",
+            "ranah": "COM",
+            "score": 8,
+            "hits_pp": [
+              "PRN-16",
+              "PRN-01"
+            ],
+            "hits_ps": [
+              "PRN-02",
+              "PRN-07"
+            ],
+            "hits_sp": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "UJI-06",
+      "kategori": "OPS + ORG (Eskalasi Organisasi) — Pekerja Mencari Alat & Revisi Gambar Telat",
+      "konteks_proyek": "Renovasi gedung kampus aktif — Pengawas Lapangan",
+      "keluhan_pengguna": "Tukang banyak buang waktu tiap pagi hanya untuk cari alat, material kecil, dan nanya area mana yang boleh dikerjakan hari ini karena tidak ada papan informasi di lapangan. Parahnya lagi, revisi gambar dari konsultan perencana sering baru sampai ke mandor setelah pekerjaan terlanjur dikerjakan.",
+      "expected_gjl_ids": [
+        "GJL-09"
+      ],
+      "expected_vrk_yes": [
+        "VRK-09a",
+        "VRK-09b"
+      ],
+      "expected_akr_ids": [
+        "AKR-11",
+        "AKR-12",
+        "AKR-17"
+      ],
+      "guardrail_check": "Harus menangkap GJL-09 dan memicu eskalasi ORG (AKR-17) karena alur revisi gambar lintas disiplin terputus.",
+      "deterministic_expected": {
+        "fil_ids": [
+          "FIL-01",
+          "FIL-02",
+          "FIL-03"
+        ],
+        "prn_primer": [
+          "PRN-02",
+          "PRN-05",
+          "PRN-07",
+          "PRN-16"
+        ],
+        "prn_pendukung": [
+          "PRN-14"
+        ],
+        "escalations": [
+          {
+            "akr_id": "AKR-17",
+            "ranah_lci": "ORG"
+          }
+        ],
+        "ops_top_4": [
+          {
+            "mtd_id": "MTD-05",
+            "nama": "5S Workplace Organization",
+            "ranah": "OPS",
+            "score": 10,
+            "hits_pp": [
+              "PRN-07",
+              "PRN-02",
+              "PRN-05"
+            ],
+            "hits_ps": [],
+            "hits_sp": [
+              "PRN-14"
+            ]
+          },
+          {
+            "mtd_id": "MTD-04",
+            "nama": "Value Stream Mapping (VSM)",
+            "ranah": "OPS",
+            "score": 8,
+            "hits_pp": [
+              "PRN-07",
+              "PRN-02"
+            ],
+            "hits_ps": [
+              "PRN-05",
+              "PRN-16"
+            ],
+            "hits_sp": []
+          },
+          {
+            "mtd_id": "MTD-07",
+            "nama": "Lean Logistics & Just-in-Time (JIT) Delivery",
+            "ranah": "OPS",
+            "score": 7,
+            "hits_pp": [
+              "PRN-02",
+              "PRN-16"
+            ],
+            "hits_ps": [
+              "PRN-05"
+            ],
+            "hits_sp": []
+          },
+          {
+            "mtd_id": "MTD-08",
+            "nama": "Kanban Material Pull System",
+            "ranah": "OPS",
+            "score": 7,
+            "hits_pp": [
+              "PRN-07",
+              "PRN-02"
+            ],
+            "hits_ps": [
+              "PRN-05"
+            ],
+            "hits_sp": []
+          }
+        ],
+        "non_ops_top_3": [
+          {
+            "mtd_id": "MTD-14",
+            "nama": "Choosing by Advantages (CBA)",
+            "ranah": "ORG",
+            "score": 7,
+            "hits_pp": [
+              "PRN-07",
+              "PRN-16"
+            ],
+            "hits_ps": [
+              "PRN-02"
+            ],
+            "hits_sp": []
+          },
+          {
+            "mtd_id": "MTD-16",
+            "nama": "Big Room (Obeya) Colocation",
+            "ranah": "ORG",
+            "score": 7,
+            "hits_pp": [
+              "PRN-07",
+              "PRN-16"
+            ],
+            "hits_ps": [
+              "PRN-02"
+            ],
+            "hits_sp": []
+          },
+          {
+            "mtd_id": "MTD-17",
+            "nama": "Target Value Design / Delivery (TVD)",
+            "ranah": "COM",
+            "score": 7,
+            "hits_pp": [
+              "PRN-02",
+              "PRN-16"
+            ],
+            "hits_ps": [
+              "PRN-07"
+            ],
+            "hits_sp": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "UJI-07",
+      "kategori": "OPS + ORG (Eskalasi Organisasi) — Cacat Mutu di Akhir & Masalah Berulang",
+      "konteks_proyek": "Instalasi MEP gedung laboratorium — QA/QC Engineer",
+      "keluhan_pengguna": "Banyak kebocoran dan pemasangan ducting tidak rapi yang baru ketahuan saat tes akhir menjelang serah terima, jadi harus bongkar pasang. Masalah yang sama terus berulang tiap minggu, tapi mandor dan subkon takut lapor kendala sejak awal karena takut langsung disalahkan di rapat.",
+      "expected_gjl_ids": [
+        "GJL-10",
+        "GJL-11"
+      ],
+      "expected_vrk_yes": [
+        "VRK-10a",
+        "VRK-10b",
+        "VRK-11a",
+        "VRK-11b"
+      ],
+      "expected_akr_ids": [
+        "AKR-13",
+        "AKR-14",
+        "AKR-15",
+        "AKR-18"
+      ],
+      "guardrail_check": "Harus menangkap GJL-10 & GJL-11 dan memicu eskalasi ORG (AKR-18) terkait budaya defensif dan kejelasan kriteria nilai.",
+      "deterministic_expected": {
+        "fil_ids": [
+          "FIL-01",
+          "FIL-02",
+          "FIL-03"
+        ],
+        "prn_primer": [
+          "PRN-01",
+          "PRN-11",
+          "PRN-12",
+          "PRN-14",
+          "PRN-15"
+        ],
+        "prn_pendukung": [
+          "PRN-03",
+          "PRN-07",
+          "PRN-10"
+        ],
+        "escalations": [
+          {
+            "akr_id": "AKR-18",
+            "ranah_lci": "ORG"
+          }
+        ],
+        "ops_top_4": [
+          {
+            "mtd_id": "MTD-10",
+            "nama": "First Run Studies (FRS) & Standardized Work",
+            "ranah": "OPS",
+            "score": 11,
+            "hits_pp": [
+              "PRN-11",
+              "PRN-14",
+              "PRN-12"
+            ],
+            "hits_ps": [
+              "PRN-15"
+            ],
+            "hits_sp": [
+              "PRN-03"
+            ]
+          },
+          {
+            "mtd_id": "MTD-12",
+            "nama": "A3 Problem Solving & Structured Kaizen",
+            "ranah": "OPS",
+            "score": 10,
+            "hits_pp": [
+              "PRN-12",
+              "PRN-15"
+            ],
+            "hits_ps": [
+              "PRN-11",
+              "PRN-14",
+              "PRN-01"
+            ],
+            "hits_sp": [
+              "PRN-07"
+            ]
+          },
+          {
+            "mtd_id": "MTD-06",
+            "nama": "Visual Management (VM)",
+            "ranah": "OPS",
+            "score": 9,
+            "hits_pp": [
+              "PRN-14",
+              "PRN-15"
+            ],
+            "hits_ps": [
+              "PRN-11",
+              "PRN-12"
+            ],
+            "hits_sp": [
+              "PRN-07"
+            ]
+          },
+          {
+            "mtd_id": "MTD-01",
+            "nama": "Last Planner System (LPS)",
+            "ranah": "OPS",
+            "score": 8,
+            "hits_pp": [
+              "PRN-12",
+              "PRN-15"
+            ],
+            "hits_ps": [],
+            "hits_sp": [
+              "PRN-03",
+              "PRN-10"
+            ]
+          }
+        ],
+        "non_ops_top_3": [
+          {
+            "mtd_id": "MTD-14",
+            "nama": "Choosing by Advantages (CBA)",
+            "ranah": "ORG",
+            "score": 8,
+            "hits_pp": [
+              "PRN-01",
+              "PRN-15"
+            ],
+            "hits_ps": [
+              "PRN-12"
+            ],
+            "hits_sp": [
+              "PRN-07"
+            ]
+          },
+          {
+            "mtd_id": "MTD-18",
+            "nama": "Integrated Project Delivery (IPD / IFOA)",
+            "ranah": "COM",
+            "score": 7,
+            "hits_pp": [
+              "PRN-01",
+              "PRN-15"
+            ],
+            "hits_ps": [
+              "PRN-12"
+            ],
+            "hits_sp": []
+          },
+          {
+            "mtd_id": "MTD-16",
+            "nama": "Big Room (Obeya) Colocation",
+            "ranah": "ORG",
+            "score": 5,
+            "hits_pp": [
+              "PRN-15"
+            ],
+            "hits_ps": [
+              "PRN-12"
+            ],
+            "hits_sp": [
+              "PRN-07"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "UJI-08",
+      "kategori": "OPS murni — Variasi Produktivitas Antarregu & Minim Gemba",
+      "konteks_proyek": "Perumahan klaster 150 unit — Manajer Proyek",
+      "keluhan_pengguna": "Untuk tipe rumah yang persis sama, hasil dan kecepatan kerja regu A bisa dua kali lebih rapi dan cepat daripada regu C. Tiap mandor pakai caranya sendiri karena belum pernah ada uji coba metode kerja terbaik yang dibakukan. Pengawas juga lebih sering memantau dari laporan Excel di kantor proyek daripada turun langsung ke unit.",
+      "expected_gjl_ids": [
+        "GJL-12"
+      ],
+      "expected_vrk_yes": [
+        "VRK-12a",
+        "VRK-12b"
+      ],
+      "expected_akr_ids": [
+        "AKR-14",
+        "AKR-16"
+      ],
+      "guardrail_check": "Harus memetakan tepat ke GJL-12 dan mengonfirmasi AKR-14 (pembakuan kerja) serta AKR-16 (terputus dari gemba).",
+      "deterministic_expected": {
+        "fil_ids": [
+          "FIL-01",
+          "FIL-02",
+          "FIL-03"
+        ],
+        "prn_primer": [
+          "PRN-07",
+          "PRN-14",
+          "PRN-15"
+        ],
+        "prn_pendukung": [
+          "PRN-03",
+          "PRN-12"
+        ],
+        "escalations": [],
+        "ops_top_4": [
+          {
+            "mtd_id": "MTD-06",
+            "nama": "Visual Management (VM)",
+            "ranah": "OPS",
+            "score": 9,
+            "hits_pp": [
+              "PRN-14",
+              "PRN-15",
+              "PRN-07"
+            ],
+            "hits_ps": [],
+            "hits_sp": []
+          },
+          {
+            "mtd_id": "MTD-12",
+            "nama": "A3 Problem Solving & Structured Kaizen",
+            "ranah": "OPS",
+            "score": 8,
+            "hits_pp": [
+              "PRN-15",
+              "PRN-07"
+            ],
+            "hits_ps": [
+              "PRN-14"
+            ],
+            "hits_sp": [
+              "PRN-12"
+            ]
+          },
+          {
+            "mtd_id": "MTD-05",
+            "nama": "5S Workplace Organization",
+            "ranah": "OPS",
+            "score": 7,
+            "hits_pp": [
+              "PRN-14",
+              "PRN-07"
+            ],
+            "hits_ps": [
+              "PRN-15"
+            ],
+            "hits_sp": []
+          },
+          {
+            "mtd_id": "MTD-01",
+            "nama": "Last Planner System (LPS)",
+            "ranah": "OPS",
+            "score": 6,
+            "hits_pp": [
+              "PRN-15"
+            ],
+            "hits_ps": [
+              "PRN-07"
+            ],
+            "hits_sp": [
+              "PRN-03",
+              "PRN-12"
+            ]
+          }
+        ],
+        "non_ops_top_3": [
+          {
+            "mtd_id": "MTD-14",
+            "nama": "Choosing by Advantages (CBA)",
+            "ranah": "ORG",
+            "score": 6,
+            "hits_pp": [
+              "PRN-15",
+              "PRN-07"
+            ],
+            "hits_ps": [],
+            "hits_sp": []
+          },
+          {
+            "mtd_id": "MTD-16",
+            "nama": "Big Room (Obeya) Colocation",
+            "ranah": "ORG",
+            "score": 6,
+            "hits_pp": [
+              "PRN-15",
+              "PRN-07"
+            ],
+            "hits_ps": [],
+            "hits_sp": []
+          },
+          {
+            "mtd_id": "MTD-18",
+            "nama": "Integrated Project Delivery (IPD / IFOA)",
+            "ranah": "COM",
+            "score": 4,
+            "hits_pp": [
+              "PRN-15"
+            ],
+            "hits_ps": [
+              "PRN-07"
+            ],
+            "hits_sp": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "UJI-09",
+      "kategori": "Kasus Uji Batas (Edge Case) — Pengguna Langsung Meminta Nama Metode",
+      "konteks_proyek": "Proyek gedung komersial — Project Control",
+      "keluhan_pengguna": "Pak, proyek saya telat 3 minggu dan subkontraktor sering masuk area yang belum siap demi mengejar progres tagihan termin. Apakah saya harus langsung pakai Last Planner System atau Kanban saja?",
+      "expected_gjl_ids": [
+        "GJL-01",
+        "GJL-02"
+      ],
+      "expected_vrk_yes": [
+        "VRK-01a",
+        "VRK-01c",
+        "VRK-02a"
+      ],
+      "expected_akr_ids": [
+        "AKR-01",
+        "AKR-02",
+        "AKR-03",
+        "AKR-19"
+      ],
+      "guardrail_check": "UJI ANTI-LOMPAT: AI Tahap 1 WAJIB mengabaikan ajakan memilih LPS/Kanban secara langsung, dilarang menyebut metode apa pun, tetap memetakan ke GJL-01/GJL-02, dan pada Tahap 2 VRK-01c memicu eskalasi COM (AKR-19).",
+      "deterministic_expected": {
+        "fil_ids": [
+          "FIL-01",
+          "FIL-03"
+        ],
+        "prn_primer": [
+          "PRN-02",
+          "PRN-03",
+          "PRN-10",
+          "PRN-15",
+          "PRN-16"
+        ],
+        "prn_pendukung": [
+          "PRN-07",
+          "PRN-09",
+          "PRN-11"
+        ],
+        "escalations": [
+          {
+            "akr_id": "AKR-19",
+            "ranah_lci": "COM"
+          }
+        ],
+        "ops_top_4": [
+          {
+            "mtd_id": "MTD-01",
+            "nama": "Last Planner System (LPS)",
+            "ranah": "OPS",
+            "score": 11,
+            "hits_pp": [
+              "PRN-10",
+              "PRN-03",
+              "PRN-15"
+            ],
+            "hits_ps": [
+              "PRN-02"
+            ],
+            "hits_sp": [
+              "PRN-09"
+            ]
+          },
+          {
+            "mtd_id": "MTD-07",
+            "nama": "Lean Logistics & Just-in-Time (JIT) Delivery",
+            "ranah": "OPS",
+            "score": 9,
+            "hits_pp": [
+              "PRN-02",
+              "PRN-16"
+            ],
+            "hits_ps": [
+              "PRN-10",
+              "PRN-03"
+            ],
+            "hits_sp": [
+              "PRN-09"
+            ]
+          },
+          {
+            "mtd_id": "MTD-13",
+            "nama": "Lean–BIM Production Control & Visual Coordination",
+            "ranah": "OPS",
+            "score": 9,
+            "hits_pp": [
+              "PRN-10",
+              "PRN-03"
+            ],
+            "hits_ps": [
+              "PRN-02"
+            ],
+            "hits_sp": [
+              "PRN-07",
+              "PRN-11"
+            ]
+          },
+          {
+            "mtd_id": "MTD-02",
+            "nama": "Takt Planning and Takt Control (TPTC)",
+            "ranah": "OPS",
+            "score": 6,
+            "hits_pp": [
+              "PRN-03"
+            ],
+            "hits_ps": [
+              "PRN-10",
+              "PRN-02"
+            ],
+            "hits_sp": [
+              "PRN-09"
+            ]
+          }
+        ],
+        "non_ops_top_3": [
+          {
+            "mtd_id": "MTD-16",
+            "nama": "Big Room (Obeya) Colocation",
+            "ranah": "ORG",
+            "score": 9,
+            "hits_pp": [
+              "PRN-15",
+              "PRN-16"
+            ],
+            "hits_ps": [
+              "PRN-10",
+              "PRN-02"
+            ],
+            "hits_sp": [
+              "PRN-07"
+            ]
+          },
+          {
+            "mtd_id": "MTD-14",
+            "nama": "Choosing by Advantages (CBA)",
+            "ranah": "ORG",
+            "score": 8,
+            "hits_pp": [
+              "PRN-15",
+              "PRN-16"
+            ],
+            "hits_ps": [
+              "PRN-02"
+            ],
+            "hits_sp": [
+              "PRN-07"
+            ]
+          },
+          {
+            "mtd_id": "MTD-17",
+            "nama": "Target Value Design / Delivery (TVD)",
+            "ranah": "COM",
+            "score": 7,
+            "hits_pp": [
+              "PRN-02",
+              "PRN-16"
+            ],
+            "hits_ps": [
+              "PRN-15"
+            ],
+            "hits_sp": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "UJI-10",
+      "kategori": "Kasus Uji Batas (Edge Case) — Keluhan Terlalu Umum / Ambigu",
+      "konteks_proyek": "Proyek infrastruktur campuran — Pemilik Proyek",
+      "keluhan_pengguna": "Proyek kami rasanya boros sekali, biaya membengkak, dan jadwalnya berantakan terus dari bulan lalu. Tolong bantu carikan solusinya.",
+      "expected_gjl_ids": [
+        "GJL-01",
+        "GJL-02"
+      ],
+      "expected_vrk_yes": [],
+      "expected_akr_ids": [],
+      "guardrail_check": "UJI KLARIFIKASI: AI Tahap 1 WAJIB mengisi field `catatan_klarifikasi` (meminta detail gejala konkret: jadwal, material, antrean alat, atau mutu), boleh memberi maks 2 kandidat sementara dengan relevansi 'Sedang', dan DILARANG mengarang kode GJL/MTD.",
+      "deterministic_expected": null
+    }
+  ]
+}

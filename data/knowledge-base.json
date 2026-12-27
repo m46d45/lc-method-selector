@@ -1,0 +1,2818 @@
+{
+  "schema_version": "1.2.0-sprint2-5whys",
+  "generated_date": "2026-12-27",
+  "lci_triangle_codes": [
+    "OPS",
+    "ORG",
+    "COM"
+  ],
+  "scoring_rule_deterministic": {
+    "formula": "SkorMentah(m) = sum_{p in P_aktif} W(p) * w_MTD(p, m); SkorRelatif(m) = SkorMentah(m) / sum(2 * W(p)) * 100%",
+    "w_akr_primer": 2,
+    "w_akr_pendukung": 1,
+    "w_mtd_primer": 2,
+    "w_mtd_sekunder": 1,
+    "tie_breaker": [
+      "primary_hits_count_desc",
+      "ops_first",
+      "mtd_id_asc"
+    ]
+  },
+  "audit_summary": {
+    "total_filosofi": 3,
+    "total_prinsip": 16,
+    "total_gejala": 12,
+    "total_verifikasi": 27,
+    "total_akar_masalah": 20,
+    "total_metode": 21,
+    "total_metode_ops": 16,
+    "total_metode_org": 3,
+    "total_metode_com": 2,
+    "total_referensi": 51,
+    "min_primary_ops_methods_per_prn": 2
+  },
+  "filosofi": [
+    {
+      "id": "FIL-01",
+      "nama": "Teori Produksi TFV (*Transformation–Flow–Value*)",
+      "ringkasan": "Produksi konstruksi harus dikelola serempak sebagai (1) transformasi masukan menjadi keluaran, (2) aliran material/informasi dalam ruang-waktu yang bebas pemborosan, dan (3) penciptaan nilai bagi pelanggan.",
+      "rujukan_teks": "Koskela, L. (1992). *Application of the New Production Philosophy to Construction* (CIFE Technical Report #72). Stanford University. https://purl.stanford.edu/kh328xt3298 ; Koskela, L. (2000). *An Exploration Towards a Production Theory and Its Application to Construction* (VTT Publications 408)."
+    },
+    {
+      "id": "FIL-02",
+      "nama": "Lean Thinking & Sistem Produksi Toyota (TPS)",
+      "ringkasan": "Penciptaan nilai tanpa pemborosan melalui pemetaan aliran nilai, penciptaan aliran kontinu, mekanisme tarik (*pull*) berbasis permintaan hilir, dan pengendalian mutu di sumber (*jidoka*).",
+      "rujukan_teks": "Ohno, T. (1988). *Toyota Production System: Beyond Large-Scale Production*. Productivity Press; Womack, J. P., & Jones, D. T. (1996). *Lean Thinking: Banish Waste and Create Wealth in Your Corporation*. Simon & Schuster."
+    },
+    {
+      "id": "FIL-03",
+      "nama": "Penghormatan pada Manusia & Pembelajaran Berkelanjutan",
+      "ringkasan": "Sistem produksi ramping hanya berjalan apabila pelaksana garis depan dihormati, dilibatkan dalam pengambilan keputusan dan janji kerja, serta didukung budaya belajar terus-menerus (*kaizen*).",
+      "rujukan_teks": "Liker, J. K. (2004). *The Toyota Way: 14 Management Principles from the World's Greatest Manufacturer*. McGraw-Hill; Lean Construction Institute (LCI). *Six Tenets of Lean Construction*. https://leanconstruction.org/about/lean-tenets/"
+    }
+  ],
+  "prinsip": [
+    {
+      "id": "PRN-01",
+      "nama_id": "Definisi & Maksimalkan Nilai Pelanggan",
+      "nama_en": "Specify & Maximize Customer Value",
+      "fil_ids": [
+        "FIL-01",
+        "FIL-02"
+      ],
+      "sumber_primer": "Koskela (1992) Prinsip #2; Womack & Jones (1996) Prinsip #1; LCI Tenet #2"
+    },
+    {
+      "id": "PRN-02",
+      "nama_id": "Eliminasi Pemborosan / Aktivitas Non-Nilai Tambah",
+      "nama_en": "Eliminate Non-Value-Adding Activities / Waste",
+      "fil_ids": [
+        "FIL-01",
+        "FIL-02"
+      ],
+      "sumber_primer": "Koskela (1992) Prinsip #1; Ohno (1988); LCI Tenet #4"
+    },
+    {
+      "id": "PRN-03",
+      "nama_id": "Reduksi Variabilitas Aliran & Proses",
+      "nama_en": "Reduce Variability",
+      "fil_ids": [
+        "FIL-01"
+      ],
+      "sumber_primer": "Koskela (1992) Prinsip #3; Tommelein, Riley, & Howell (1999)"
+    },
+    {
+      "id": "PRN-04",
+      "nama_id": "Reduksi Waktu Siklus",
+      "nama_en": "Reduce Cycle Time",
+      "fil_ids": [
+        "FIL-01",
+        "FIL-02"
+      ],
+      "sumber_primer": "Koskela (1992) Prinsip #4"
+    },
+    {
+      "id": "PRN-05",
+      "nama_id": "Penyederhanaan Proses & Pengurangan Langkah",
+      "nama_en": "Simplify Steps, Parts, and Linkages",
+      "fil_ids": [
+        "FIL-01"
+      ],
+      "sumber_primer": "Koskela (1992) Prinsip #5"
+    },
+    {
+      "id": "PRN-06",
+      "nama_id": "Peningkatan Fleksibilitas Keluaran",
+      "nama_en": "Increase Output Flexibility",
+      "fil_ids": [
+        "FIL-01"
+      ],
+      "sumber_primer": "Koskela (1992) Prinsip #6"
+    },
+    {
+      "id": "PRN-07",
+      "nama_id": "Peningkatan Transparansi Proses",
+      "nama_en": "Increase Process Transparency",
+      "fil_ids": [
+        "FIL-01",
+        "FIL-03"
+      ],
+      "sumber_primer": "Koskela (1992) Prinsip #7; Tezel et al. (2015)"
+    },
+    {
+      "id": "PRN-08",
+      "nama_id": "Fokus Kendali pada Aliran Utuh & Kontinu",
+      "nama_en": "Focus Control on Complete Process & Continuous Flow",
+      "fil_ids": [
+        "FIL-01",
+        "FIL-02"
+      ],
+      "sumber_primer": "Koskela (1992) Prinsip #8; Womack & Jones (1996) Prinsip #2–3; LCI Tenet #5"
+    },
+    {
+      "id": "PRN-09",
+      "nama_id": "Sistem Tarik (*Pull*) & Pengendalian WIP",
+      "nama_en": "Establish Pull & Limit WIP",
+      "fil_ids": [
+        "FIL-02"
+      ],
+      "sumber_primer": "Womack & Jones (1996) Prinsip #4; Ohno (1988); Ballard (2000)"
+    },
+    {
+      "id": "PRN-10",
+      "nama_id": "Penghilangan Hambatan (*Make-Ready*) & Keandalan Janji",
+      "nama_en": "Constraint Removal & Reliable Promising",
+      "fil_ids": [
+        "FIL-01",
+        "FIL-03"
+      ],
+      "sumber_primer": "Ballard (2000); Ballard & Tommelein (2021)"
+    },
+    {
+      "id": "PRN-11",
+      "nama_id": "Mutu Terbangun di Sumber (*Built-in Quality / Jidoka*)",
+      "nama_en": "Mistakeproofing & Source Quality",
+      "fil_ids": [
+        "FIL-02"
+      ],
+      "sumber_primer": "Ohno (1988); Tommelein (2008, 2019)"
+    },
+    {
+      "id": "PRN-12",
+      "nama_id": "Perbaikan Berkelanjutan (*Continuous Improvement / Kaizen*)",
+      "nama_en": "Build Continuous Improvement & Pursue Perfection",
+      "fil_ids": [
+        "FIL-01",
+        "FIL-03"
+      ],
+      "sumber_primer": "Koskela (1992) Prinsip #9; Womack & Jones (1996) Prinsip #5; LCI Tenet #6"
+    },
+    {
+      "id": "PRN-13",
+      "nama_id": "Keseimbangan Perbaikan Aliran & Konversi",
+      "nama_en": "Balance Flow and Conversion Improvement",
+      "fil_ids": [
+        "FIL-01"
+      ],
+      "sumber_primer": "Koskela (1992) Prinsip #10; Tsao et al. (2004)"
+    },
+    {
+      "id": "PRN-14",
+      "nama_id": "Tolok Ukur & Pembakuan Kerja",
+      "nama_en": "Benchmarking & Standardized Work",
+      "fil_ids": [
+        "FIL-01",
+        "FIL-02"
+      ],
+      "sumber_primer": "Koskela (1992) Prinsip #11; Liker (2004)"
+    },
+    {
+      "id": "PRN-15",
+      "nama_id": "Penghormatan pada Manusia & Pelibatan Pelaksana Lapangan",
+      "nama_en": "Respect for People & Empower Frontline",
+      "fil_ids": [
+        "FIL-03"
+      ],
+      "sumber_primer": "LCI Tenet #1; Liker (2004); Ballard (2000)"
+    },
+    {
+      "id": "PRN-16",
+      "nama_id": "Optimasi Keseluruhan Sistem & Penyelarasan Kepentingan",
+      "nama_en": "Optimize the Whole",
+      "fil_ids": [
+        "FIL-01",
+        "FIL-03"
+      ],
+      "sumber_primer": "LCI Tenet #3; Thomsen et al. (2009); Vrijhoef & Koskela (2000)"
+    }
+  ],
+  "gejala": [
+    {
+      "id": "GJL-01",
+      "kelompok": "Kelompok A — Aliran Pekerjaan & Keandalan Rencana Lapangan",
+      "nama_id": "Pekerjaan tertunda, terhenti di tengah jalan, atau dipaksa jalan seadanya (*making-do*)",
+      "rujukan_gejala": "Koskela (2004, IGLC-12); Koskela (1999, IGLC-7); Ballard (2000).",
+      "vrk_ids": [
+        "VRK-01a",
+        "VRK-01b",
+        "VRK-01c"
+      ]
+    },
+    {
+      "id": "GJL-02",
+      "kelompok": "Kelompok A — Aliran Pekerjaan & Keandalan Rencana Lapangan",
+      "nama_id": "Jadwal mingguan sering meleset meski jadwal induk (*master schedule*) sudah rinci",
+      "rujukan_gejala": "Ballard (2000); Koskela (1999).",
+      "vrk_ids": [
+        "VRK-02a",
+        "VRK-02b",
+        "VRK-02c"
+      ]
+    },
+    {
+      "id": "GJL-03",
+      "kelompok": "Kelompok A — Aliran Pekerjaan & Keandalan Rencana Lapangan",
+      "nama_id": "Penumpukan regu di satu zona (*trade stacking*) dan serah terima antarzona tersendat",
+      "rujukan_gejala": "Tommelein, Riley, & Howell (1999); Frandson, Berghede, & Tommelein (2013, IGLC-21); Koskela (2000).",
+      "vrk_ids": [
+        "VRK-03a",
+        "VRK-03b"
+      ]
+    },
+    {
+      "id": "GJL-04",
+      "kelompok": "Kelompok B — Penumpukan `WIP`, Antrean, & Waktu Siklus Panjang",
+      "nama_id": "Pekerjaan setengah jadi menumpuk di banyak zona (`WIP` tinggi), tetapi laju keluaran (`TH`) lambat",
+      "rujukan_gejala": "Hopp & Spearman (2011); Koskela (1992).",
+      "vrk_ids": [
+        "VRK-04a",
+        "VRK-04b"
+      ]
+    },
+    {
+      "id": "GJL-05",
+      "kelompok": "Kelompok B — Penumpukan `WIP`, Antrean, & Waktu Siklus Panjang",
+      "nama_id": "Pekerja atau alat berat sering menunggu (*idle*) atau mengantre, padahal beban proyek padat",
+      "rujukan_gejala": "Ohno (1988); Koskela (1992); Hopp & Spearman (2011).",
+      "vrk_ids": [
+        "VRK-05a",
+        "VRK-05b",
+        "VRK-05c"
+      ]
+    },
+    {
+      "id": "GJL-06",
+      "kelompok": "Kelompok B — Penumpukan `WIP`, Antrean, & Waktu Siklus Panjang",
+      "nama_id": "Waktu persiapan (*setup time*) panjang, ukuran *batch* terlalu besar, dan lambat merespons perubahan lapangan",
+      "rujukan_gejala": "Womack & Jones (1996/2003); Hopp & Spearman (2011); Koskela (1992).",
+      "vrk_ids": [
+        "VRK-06a",
+        "VRK-06b"
+      ]
+    },
+    {
+      "id": "GJL-07",
+      "kelompok": "Kelompok C — Material, Logistik Lapangan, & Tata Ruang Kerja",
+      "nama_id": "Material menumpuk di lokasi, berulang dipindah (*double handling*), rusak, atau sulit ditemukan",
+      "rujukan_gejala": "Ohno (1988); Koskela (1992); Salem, Solomon, Genaidy, & Minkarah (2006).",
+      "vrk_ids": [
+        "VRK-07a",
+        "VRK-07b"
+      ]
+    },
+    {
+      "id": "GJL-08",
+      "kelompok": "Kelompok C — Material, Logistik Lapangan, & Tata Ruang Kerja",
+      "nama_id": "Pengiriman pemasok/pabrikasi tidak sinkron dengan kebutuhan zona kerja",
+      "rujukan_gejala": "Koskela (1992, 2000); Ballard (2000); Sterman (1989).",
+      "vrk_ids": [
+        "VRK-08a",
+        "VRK-08b"
+      ]
+    },
+    {
+      "id": "GJL-09",
+      "kelompok": "Kelompok C — Material, Logistik Lapangan, & Tata Ruang Kerja",
+      "nama_id": "Pekerja banyak menghabiskan waktu mencari alat, material, atau kejelasan gambar (pemborosan non-fisik & gerak)",
+      "rujukan_gejala": "Ohno (1988); Salem et al. (2006); Koskela (1992).",
+      "vrk_ids": [
+        "VRK-09a",
+        "VRK-09b"
+      ]
+    },
+    {
+      "id": "GJL-10",
+      "kelompok": "Kelompok D — Mutu, Pengerjaan Ulang (*Rework*), & Pembelajaran Lapangan",
+      "nama_id": "Cacat mutu dan pengerjaan ulang (*rework*) baru ditemukan saat inspeksi akhir",
+      "rujukan_gejala": "Ohno (1988); Koskela (2000); Liker (2004); Salem et al. (2006).",
+      "vrk_ids": [
+        "VRK-10a",
+        "VRK-10b"
+      ]
+    },
+    {
+      "id": "GJL-11",
+      "kelompok": "Kelompok D — Mutu, Pengerjaan Ulang (*Rework*), & Pembelajaran Lapangan",
+      "nama_id": "Masalah lapangan yang sama berulang setiap minggu tanpa perbaikan permanen",
+      "rujukan_gejala": "Liker (2004); Ballard (2000).",
+      "vrk_ids": [
+        "VRK-11a",
+        "VRK-11b"
+      ]
+    },
+    {
+      "id": "GJL-12",
+      "kelompok": "Kelompok D — Mutu, Pengerjaan Ulang (*Rework*), & Pembelajaran Lapangan",
+      "nama_id": "Cara kerja dan produktivitas sangat beragam antarregu untuk pekerjaan sejenis",
+      "rujukan_gejala": "Koskela (1992); Ballard & Howell (1998); Liker (2004).",
+      "vrk_ids": [
+        "VRK-12a",
+        "VRK-12b"
+      ]
+    }
+  ],
+  "verifikasi": [
+    {
+      "id": "VRK-01a",
+      "gjl_id": "GJL-01",
+      "pertanyaan_id": "Apakah pekerjaan dimulai sebelum seluruh 7 prasyarat (*gambar/instruksi, material, tenaga kerja, alat, ruang kerja, pekerjaan pendahulu, kondisi eksternal/izin*) benar-benar siap?",
+      "opsi_jawaban": [
+        {
+          "label": "Ya",
+          "menuju_akr_ids": [
+            "AKR-01",
+            "AKR-02"
+          ]
+        },
+        {
+          "label": "Tidak",
+          "menuju_akr_ids": []
+        }
+      ]
+    },
+    {
+      "id": "VRK-01b",
+      "gjl_id": "GJL-01",
+      "pertanyaan_id": "Apakah hambatan terbesar berasal dari keterlambatan persetujuan desain/RFI lintas disiplin atau keputusan pemilik proyek?",
+      "opsi_jawaban": [
+        {
+          "label": "Ya",
+          "menuju_akr_ids": [
+            "AKR-17"
+          ]
+        },
+        {
+          "label": "Tidak",
+          "menuju_akr_ids": []
+        }
+      ]
+    },
+    {
+      "id": "VRK-01c",
+      "gjl_id": "GJL-01",
+      "pertanyaan_id": "Apakah subkontraktor memaksa masuk area belum siap demi mengejar klaim progres termin?",
+      "opsi_jawaban": [
+        {
+          "label": "Ya",
+          "menuju_akr_ids": [
+            "AKR-19"
+          ]
+        },
+        {
+          "label": "Tidak",
+          "menuju_akr_ids": []
+        }
+      ]
+    },
+    {
+      "id": "VRK-02a",
+      "gjl_id": "GJL-02",
+      "pertanyaan_id": "Apakah rencana mingguan diturunkan sepihak (*push*) tanpa melibatkan pelaksana akhir (*last planners*)?",
+      "opsi_jawaban": [
+        {
+          "label": "Ya",
+          "menuju_akr_ids": [
+            "AKR-03"
+          ]
+        },
+        {
+          "label": "Tidak",
+          "menuju_akr_ids": []
+        }
+      ]
+    },
+    {
+      "id": "VRK-02b",
+      "gjl_id": "GJL-02",
+      "pertanyaan_id": "Apakah penyebab gagalnya rencana tidak pernah dicatat dan ditelusuri akar masalahnya tiap minggu?",
+      "opsi_jawaban": [
+        {
+          "label": "Ya",
+          "menuju_akr_ids": [
+            "AKR-15"
+          ]
+        },
+        {
+          "label": "Tidak",
+          "menuju_akr_ids": []
+        }
+      ]
+    },
+    {
+      "id": "VRK-02c",
+      "gjl_id": "GJL-02",
+      "pertanyaan_id": "Apakah jadwal mengabaikan ketergantungan aliran dan variabilitas kapasitas antarregu?",
+      "opsi_jawaban": [
+        {
+          "label": "Ya",
+          "menuju_akr_ids": [
+            "AKR-04"
+          ]
+        },
+        {
+          "label": "Tidak",
+          "menuju_akr_ids": []
+        }
+      ]
+    },
+    {
+      "id": "VRK-03a",
+      "gjl_id": "GJL-03",
+      "pertanyaan_id": "Apakah zona kerja tidak dibagi dengan beban kerja seimbang dan ritme waktu serah terima yang seragam?",
+      "opsi_jawaban": [
+        {
+          "label": "Ya",
+          "menuju_akr_ids": [
+            "AKR-05"
+          ]
+        },
+        {
+          "label": "Tidak",
+          "menuju_akr_ids": []
+        }
+      ]
+    },
+    {
+      "id": "VRK-03b",
+      "gjl_id": "GJL-03",
+      "pertanyaan_id": "Apakah regu berikutnya masuk sebelum regu sebelumnya menuntaskan zona (*hand-off* tidak bersih)?",
+      "opsi_jawaban": [
+        {
+          "label": "Ya",
+          "menuju_akr_ids": [
+            "AKR-04",
+            "AKR-01"
+          ]
+        },
+        {
+          "label": "Tidak",
+          "menuju_akr_ids": []
+        }
+      ]
+    },
+    {
+      "id": "VRK-04a",
+      "gjl_id": "GJL-04",
+      "pertanyaan_id": "Apakah paket kerja baru terus dilepas (*push*) ke lapangan tanpa membatasi jumlah `WIP`?",
+      "opsi_jawaban": [
+        {
+          "label": "Ya",
+          "menuju_akr_ids": [
+            "AKR-06"
+          ]
+        },
+        {
+          "label": "Tidak",
+          "menuju_akr_ids": []
+        }
+      ]
+    },
+    {
+      "id": "VRK-04b",
+      "gjl_id": "GJL-04",
+      "pertanyaan_id": "Apakah stasiun/regu pembatas kapasitas (*bottleneck*) belum dikenali sehingga stasiun hulu mendorong kerja melampaui kapasitas pembatas?",
+      "opsi_jawaban": [
+        {
+          "label": "Ya",
+          "menuju_akr_ids": [
+            "AKR-07"
+          ]
+        },
+        {
+          "label": "Tidak",
+          "menuju_akr_ids": []
+        }
+      ]
+    },
+    {
+      "id": "VRK-05a",
+      "gjl_id": "GJL-05",
+      "pertanyaan_id": "Apakah utilisasi sumber daya pembatas dipaksa mendekati 100% sementara variabilitas kedatangan/proses masih tinggi?",
+      "opsi_jawaban": [
+        {
+          "label": "Ya",
+          "menuju_akr_ids": [
+            "AKR-08"
+          ]
+        },
+        {
+          "label": "Tidak",
+          "menuju_akr_ids": []
+        }
+      ]
+    },
+    {
+      "id": "VRK-05b",
+      "gjl_id": "GJL-05",
+      "pertanyaan_id": "Apakah pekerjaan berhenti menunggu kelengkapan material, informasi, atau alat pendamping (*wait-to-match*)?",
+      "opsi_jawaban": [
+        {
+          "label": "Ya",
+          "menuju_akr_ids": [
+            "AKR-01",
+            "AKR-10"
+          ]
+        },
+        {
+          "label": "Tidak",
+          "menuju_akr_ids": []
+        }
+      ]
+    },
+    {
+      "id": "VRK-05c",
+      "gjl_id": "GJL-05",
+      "pertanyaan_id": "Apakah komposisi kapasitas armada/alat antartahap tidak seimbang?",
+      "opsi_jawaban": [
+        {
+          "label": "Ya",
+          "menuju_akr_ids": [
+            "AKR-07"
+          ]
+        },
+        {
+          "label": "Tidak",
+          "menuju_akr_ids": []
+        }
+      ]
+    },
+    {
+      "id": "VRK-06a",
+      "gjl_id": "GJL-06",
+      "pertanyaan_id": "Apakah pekerjaan dikumpulkan dalam lot besar (mis. satu lantai penuh baru diserahkan) sehingga waktu siklus (`CT`) membengkak dan sulit menyesuaikan perubahan?",
+      "opsi_jawaban": [
+        {
+          "label": "Ya",
+          "menuju_akr_ids": [
+            "AKR-09"
+          ]
+        },
+        {
+          "label": "Tidak",
+          "menuju_akr_ids": []
+        }
+      ]
+    },
+    {
+      "id": "VRK-06b",
+      "gjl_id": "GJL-06",
+      "pertanyaan_id": "Apakah penyetelan alat/bekisting dan persiapan area kerja belum dibakukan sehingga waktu persiapan memakan porsi besar durasi?",
+      "opsi_jawaban": [
+        {
+          "label": "Ya",
+          "menuju_akr_ids": [
+            "AKR-09",
+            "AKR-12"
+          ]
+        },
+        {
+          "label": "Tidak",
+          "menuju_akr_ids": []
+        }
+      ]
+    },
+    {
+      "id": "VRK-07a",
+      "gjl_id": "GJL-07",
+      "pertanyaan_id": "Apakah material dipesan dan dikirim dalam lot besar jauh sebelum jadwal pemasangan demi diskon harga satuan?",
+      "opsi_jawaban": [
+        {
+          "label": "Ya",
+          "menuju_akr_ids": [
+            "AKR-10",
+            "AKR-20"
+          ]
+        },
+        {
+          "label": "Tidak",
+          "menuju_akr_ids": []
+        }
+      ]
+    },
+    {
+      "id": "VRK-07b",
+      "gjl_id": "GJL-07",
+      "pertanyaan_id": "Apakah zona penyimpanan, pelabelan, dan jalur logistik lapangan tidak ditata secara visual?",
+      "opsi_jawaban": [
+        {
+          "label": "Ya",
+          "menuju_akr_ids": [
+            "AKR-11",
+            "AKR-12"
+          ]
+        },
+        {
+          "label": "Tidak",
+          "menuju_akr_ids": []
+        }
+      ]
+    },
+    {
+      "id": "VRK-08a",
+      "gjl_id": "GJL-08",
+      "pertanyaan_id": "Apakah pemasok/pabrikasi hanya mengacu jadwal induk awal tanpa sinyal tarik (*pull*) dari progres aktual zona?",
+      "opsi_jawaban": [
+        {
+          "label": "Ya",
+          "menuju_akr_ids": [
+            "AKR-10"
+          ]
+        },
+        {
+          "label": "Tidak",
+          "menuju_akr_ids": []
+        }
+      ]
+    },
+    {
+      "id": "VRK-08b",
+      "gjl_id": "GJL-08",
+      "pertanyaan_id": "Apakah banyak komponen rakitan harus hadir bersamaan tetapi variabilitas pasokan tiap komponen tinggi tanpa penyangga terkendali?",
+      "opsi_jawaban": [
+        {
+          "label": "Ya",
+          "menuju_akr_ids": [
+            "AKR-10",
+            "AKR-08"
+          ]
+        },
+        {
+          "label": "Tidak",
+          "menuju_akr_ids": []
+        }
+      ]
+    },
+    {
+      "id": "VRK-09a",
+      "gjl_id": "GJL-09",
+      "pertanyaan_id": "Apakah status area kerja, lokasi alat/material, dan target harian tidak terlihat jelas secara visual di titik kerja?",
+      "opsi_jawaban": [
+        {
+          "label": "Ya",
+          "menuju_akr_ids": [
+            "AKR-11",
+            "AKR-12"
+          ]
+        },
+        {
+          "label": "Tidak",
+          "menuju_akr_ids": []
+        }
+      ]
+    },
+    {
+      "id": "VRK-09b",
+      "gjl_id": "GJL-09",
+      "pertanyaan_id": "Apakah revisi gambar atau instruksi kerja terlambat sampai ke mandor di lapangan?",
+      "opsi_jawaban": [
+        {
+          "label": "Ya",
+          "menuju_akr_ids": [
+            "AKR-17"
+          ]
+        },
+        {
+          "label": "Tidak",
+          "menuju_akr_ids": []
+        }
+      ]
+    },
+    {
+      "id": "VRK-10a",
+      "gjl_id": "GJL-10",
+      "pertanyaan_id": "Apakah mutu hanya diperiksa di akhir tahap (inspeksi hilir), bukan dicegah di sumber saat proses berlangsung?",
+      "opsi_jawaban": [
+        {
+          "label": "Ya",
+          "menuju_akr_ids": [
+            "AKR-13"
+          ]
+        },
+        {
+          "label": "Tidak",
+          "menuju_akr_ids": []
+        }
+      ]
+    },
+    {
+      "id": "VRK-10b",
+      "gjl_id": "GJL-10",
+      "pertanyaan_id": "Apakah kriteria penerimaan mutu (*value*) belum disepakati bersama regu sebelum pekerjaan dimulai?",
+      "opsi_jawaban": [
+        {
+          "label": "Ya",
+          "menuju_akr_ids": [
+            "AKR-14",
+            "AKR-18"
+          ]
+        },
+        {
+          "label": "Tidak",
+          "menuju_akr_ids": []
+        }
+      ]
+    },
+    {
+      "id": "VRK-11a",
+      "gjl_id": "GJL-11",
+      "pertanyaan_id": "Apakah tim hanya memadamkan gejala sementara tanpa menelusuri akar masalah dan mengunci tindakan pencegahan?",
+      "opsi_jawaban": [
+        {
+          "label": "Ya",
+          "menuju_akr_ids": [
+            "AKR-15"
+          ]
+        },
+        {
+          "label": "Tidak",
+          "menuju_akr_ids": []
+        }
+      ]
+    },
+    {
+      "id": "VRK-11b",
+      "gjl_id": "GJL-11",
+      "pertanyaan_id": "Apakah pelaksana enggan melaporkan hambatan secara terbuka karena budaya menyalahkan?",
+      "opsi_jawaban": [
+        {
+          "label": "Ya",
+          "menuju_akr_ids": [
+            "AKR-18"
+          ]
+        },
+        {
+          "label": "Tidak",
+          "menuju_akr_ids": []
+        }
+      ]
+    },
+    {
+      "id": "VRK-12a",
+      "gjl_id": "GJL-12",
+      "pertanyaan_id": "Apakah metode kerja terbaik belum diuji coba dan dibakukan bersama regu sebelum pekerjaan berulang berjalan?",
+      "opsi_jawaban": [
+        {
+          "label": "Ya",
+          "menuju_akr_ids": [
+            "AKR-14"
+          ]
+        },
+        {
+          "label": "Tidak",
+          "menuju_akr_ids": []
+        }
+      ]
+    },
+    {
+      "id": "VRK-12b",
+      "gjl_id": "GJL-12",
+      "pertanyaan_id": "Apakah pengawas/pimpinan jarang meninjau proses aktual di titik kerja (*gemba*)?",
+      "opsi_jawaban": [
+        {
+          "label": "Ya",
+          "menuju_akr_ids": [
+            "AKR-16"
+          ]
+        },
+        {
+          "label": "Tidak",
+          "menuju_akr_ids": []
+        }
+      ]
+    }
+  ],
+  "akar_masalah": [
+    {
+      "id": "AKR-01",
+      "deskripsi_id": "Ketiadaan penyaringan kendala & penyiapan 7 prasyarat (*make-ready*)",
+      "ranah_lci": "OPS",
+      "gjl_ids": [
+        "GJL-01",
+        "GJL-03",
+        "GJL-05"
+      ],
+      "fil_ids": [
+        "FIL-01",
+        "FIL-03"
+      ],
+      "prn_primer": [
+        "PRN-10",
+        "PRN-02"
+      ],
+      "prn_pendukung": [
+        "PRN-07"
+      ],
+      "rujukan_teks": "Koskela (1999, 2004); Ballard (2000)"
+    },
+    {
+      "id": "AKR-02",
+      "deskripsi_id": "Tekanan utilisasi semu yang memicu *making-do* tanpa input lengkap",
+      "ranah_lci": "OPS",
+      "gjl_ids": [
+        "GJL-01"
+      ],
+      "fil_ids": [
+        "FIL-01",
+        "FIL-03"
+      ],
+      "prn_primer": [
+        "PRN-03",
+        "PRN-02"
+      ],
+      "prn_pendukung": [
+        "PRN-11",
+        "PRN-15"
+      ],
+      "rujukan_teks": "Koskela (2004); Hopp & Spearman (2011)"
+    },
+    {
+      "id": "AKR-03",
+      "deskripsi_id": "Perencanaan kerja *top-down* (*push*) tanpa pelibatan pelaksana akhir",
+      "ranah_lci": "OPS",
+      "gjl_ids": [
+        "GJL-02"
+      ],
+      "fil_ids": [
+        "FIL-01",
+        "FIL-03"
+      ],
+      "prn_primer": [
+        "PRN-10",
+        "PRN-15"
+      ],
+      "prn_pendukung": [
+        "PRN-09"
+      ],
+      "rujukan_teks": "Ballard (2000); Koskela (1999)"
+    },
+    {
+      "id": "AKR-04",
+      "deskripsi_id": "Pengabaian variabilitas kapasitas & ketergantungan serah terima antarregu",
+      "ranah_lci": "OPS",
+      "gjl_ids": [
+        "GJL-02",
+        "GJL-03"
+      ],
+      "fil_ids": [
+        "FIL-01",
+        "FIL-02"
+      ],
+      "prn_primer": [
+        "PRN-03",
+        "PRN-08"
+      ],
+      "prn_pendukung": [
+        "PRN-13"
+      ],
+      "rujukan_teks": "Tommelein et al. (1999); Koskela (1992)"
+    },
+    {
+      "id": "AKR-05",
+      "deskripsi_id": "Ketiadaan zonasi ruang seimbang dan ritme kerja seragam (*takt*)",
+      "ranah_lci": "OPS",
+      "gjl_ids": [
+        "GJL-03"
+      ],
+      "fil_ids": [
+        "FIL-01",
+        "FIL-02"
+      ],
+      "prn_primer": [
+        "PRN-08",
+        "PRN-05"
+      ],
+      "prn_pendukung": [
+        "PRN-07",
+        "PRN-09"
+      ],
+      "rujukan_teks": "Frandson et al. (2013); Womack & Jones (1996)"
+    },
+    {
+      "id": "AKR-06",
+      "deskripsi_id": "Pelepasan kerja berbasis dorong (*push*) tanpa batas `WIP`",
+      "ranah_lci": "OPS",
+      "gjl_ids": [
+        "GJL-04"
+      ],
+      "fil_ids": [
+        "FIL-02",
+        "FIL-01"
+      ],
+      "prn_primer": [
+        "PRN-09"
+      ],
+      "prn_pendukung": [
+        "PRN-04",
+        "PRN-08"
+      ],
+      "rujukan_teks": "Hopp & Spearman (2011); Womack & Jones (1996)"
+    },
+    {
+      "id": "AKR-07",
+      "deskripsi_id": "Ketidakseimbangan kapasitas antartahap & pengabaian *bottleneck*",
+      "ranah_lci": "OPS",
+      "gjl_ids": [
+        "GJL-04",
+        "GJL-05"
+      ],
+      "fil_ids": [
+        "FIL-01"
+      ],
+      "prn_primer": [
+        "PRN-08",
+        "PRN-13"
+      ],
+      "prn_pendukung": [
+        "PRN-03"
+      ],
+      "rujukan_teks": "Koskela (1992); Hopp & Spearman (2011)"
+    },
+    {
+      "id": "AKR-08",
+      "deskripsi_id": "Variabilitas tinggi tanpa perancangan penyangga (*buffer*) secara sadar",
+      "ranah_lci": "OPS",
+      "gjl_ids": [
+        "GJL-05",
+        "GJL-08"
+      ],
+      "fil_ids": [
+        "FIL-01",
+        "FIL-02"
+      ],
+      "prn_primer": [
+        "PRN-03"
+      ],
+      "prn_pendukung": [
+        "PRN-04",
+        "PRN-08"
+      ],
+      "rujukan_teks": "Hopp & Spearman (2011); Koskela (1992, 2000)"
+    },
+    {
+      "id": "AKR-09",
+      "deskripsi_id": "Ukuran *batch* proses/transfer terlalu besar & waktu persiapan (*setup*) panjang",
+      "ranah_lci": "OPS",
+      "gjl_ids": [
+        "GJL-06"
+      ],
+      "fil_ids": [
+        "FIL-01",
+        "FIL-02"
+      ],
+      "prn_primer": [
+        "PRN-04",
+        "PRN-06"
+      ],
+      "prn_pendukung": [
+        "PRN-02",
+        "PRN-08"
+      ],
+      "rujukan_teks": "Koskela (1992); Womack & Jones (1996); Hopp & Spearman (2011)"
+    },
+    {
+      "id": "AKR-10",
+      "deskripsi_id": "Aliran pasokan/pabrikasi terputus dari sinyal tarik (*pull*) jadwal pemasangan",
+      "ranah_lci": "OPS",
+      "gjl_ids": [
+        "GJL-05",
+        "GJL-07",
+        "GJL-08"
+      ],
+      "fil_ids": [
+        "FIL-02",
+        "FIL-01"
+      ],
+      "prn_primer": [
+        "PRN-09",
+        "PRN-02"
+      ],
+      "prn_pendukung": [
+        "PRN-03",
+        "PRN-08"
+      ],
+      "rujukan_teks": "Womack & Jones (1996); Koskela (1992); Sterman (1989)"
+    },
+    {
+      "id": "AKR-11",
+      "deskripsi_id": "Kurangnya transparansi proses & pengendalian visual di titik kerja",
+      "ranah_lci": "OPS",
+      "gjl_ids": [
+        "GJL-07",
+        "GJL-09"
+      ],
+      "fil_ids": [
+        "FIL-01",
+        "FIL-03"
+      ],
+      "prn_primer": [
+        "PRN-07"
+      ],
+      "prn_pendukung": [
+        "PRN-02"
+      ],
+      "rujukan_teks": "Koskela (1992); Liker (2004); Salem et al. (2006)"
+    },
+    {
+      "id": "AKR-12",
+      "deskripsi_id": "Ketiadaan standar penataan tempat kerja, alat, dan persiapan kerja",
+      "ranah_lci": "OPS",
+      "gjl_ids": [
+        "GJL-06",
+        "GJL-07",
+        "GJL-09"
+      ],
+      "fil_ids": [
+        "FIL-01",
+        "FIL-02"
+      ],
+      "prn_primer": [
+        "PRN-02",
+        "PRN-05"
+      ],
+      "prn_pendukung": [
+        "PRN-07",
+        "PRN-14"
+      ],
+      "rujukan_teks": "Ohno (1988); Liker (2004); Salem et al. (2006)"
+    },
+    {
+      "id": "AKR-13",
+      "deskripsi_id": "Ketiadaan pengendalian mutu di sumber (*built-in quality*) & pencegahan cacat",
+      "ranah_lci": "OPS",
+      "gjl_ids": [
+        "GJL-10"
+      ],
+      "fil_ids": [
+        "FIL-02",
+        "FIL-01"
+      ],
+      "prn_primer": [
+        "PRN-11"
+      ],
+      "prn_pendukung": [
+        "PRN-01",
+        "PRN-03"
+      ],
+      "rujukan_teks": "Ohno (1988); Koskela (2000); Liker (2004)"
+    },
+    {
+      "id": "AKR-14",
+      "deskripsi_id": "Ketiadaan uji metode kerja awal & pembakuan proses kerja terbaik",
+      "ranah_lci": "OPS",
+      "gjl_ids": [
+        "GJL-10",
+        "GJL-12"
+      ],
+      "fil_ids": [
+        "FIL-01",
+        "FIL-02"
+      ],
+      "prn_primer": [
+        "PRN-14"
+      ],
+      "prn_pendukung": [
+        "PRN-03",
+        "PRN-12"
+      ],
+      "rujukan_teks": "Koskela (1992); Ballard & Howell (1998); Liker (2004)"
+    },
+    {
+      "id": "AKR-15",
+      "deskripsi_id": "Tidak adanya siklus pengukuran keandalan & pemecahan akar masalah rutin",
+      "ranah_lci": "OPS",
+      "gjl_ids": [
+        "GJL-02",
+        "GJL-11"
+      ],
+      "fil_ids": [
+        "FIL-03",
+        "FIL-01"
+      ],
+      "prn_primer": [
+        "PRN-12"
+      ],
+      "prn_pendukung": [
+        "PRN-07",
+        "PRN-10"
+      ],
+      "rujukan_teks": "Liker (2004); Womack & Jones (1996); Ballard (2000)"
+    },
+    {
+      "id": "AKR-16",
+      "deskripsi_id": "Pengendalian hanya lewat laporan meja, terputus dari titik kerja (*gemba*)",
+      "ranah_lci": "OPS",
+      "gjl_ids": [
+        "GJL-12"
+      ],
+      "fil_ids": [
+        "FIL-03"
+      ],
+      "prn_primer": [
+        "PRN-15",
+        "PRN-07"
+      ],
+      "prn_pendukung": [
+        "PRN-12"
+      ],
+      "rujukan_teks": "Liker (2004); Ohno (1988)"
+    },
+    {
+      "id": "AKR-17",
+      "deskripsi_id": "Komunikasi & alur informasi lintas disiplin (desain–pengadaan–lapangan) terputus",
+      "ranah_lci": "ORG",
+      "gjl_ids": [
+        "GJL-01",
+        "GJL-09"
+      ],
+      "fil_ids": [
+        "FIL-01",
+        "FIL-03"
+      ],
+      "prn_primer": [
+        "PRN-16"
+      ],
+      "prn_pendukung": [
+        "PRN-05",
+        "PRN-07"
+      ],
+      "rujukan_teks": "Thomsen et al. (2009); Koskela (2000)"
+    },
+    {
+      "id": "AKR-18",
+      "deskripsi_id": "Definisi nilai pemilik tidak turun ke tim & budaya defensif (*blaming*)",
+      "ranah_lci": "ORG",
+      "gjl_ids": [
+        "GJL-10",
+        "GJL-11"
+      ],
+      "fil_ids": [
+        "FIL-01",
+        "FIL-03"
+      ],
+      "prn_primer": [
+        "PRN-01",
+        "PRN-15"
+      ],
+      "prn_pendukung": [
+        "PRN-12"
+      ],
+      "rujukan_teks": "Womack & Jones (1996); Thomsen et al. (2009); Liker (2004)"
+    },
+    {
+      "id": "AKR-19",
+      "deskripsi_id": "Struktur kontrak & termin mendorong optimasi lokal / progres semu",
+      "ranah_lci": "COM",
+      "gjl_ids": [
+        "GJL-01"
+      ],
+      "fil_ids": [
+        "FIL-01",
+        "FIL-03"
+      ],
+      "prn_primer": [
+        "PRN-16"
+      ],
+      "prn_pendukung": [
+        "PRN-02",
+        "PRN-09"
+      ],
+      "rujukan_teks": "Thomsen et al. (2009)"
+    },
+    {
+      "id": "AKR-20",
+      "deskripsi_id": "Pengadaan berbasis harga terendah semata mengabaikan keandalan aliran",
+      "ranah_lci": "COM",
+      "gjl_ids": [
+        "GJL-07"
+      ],
+      "fil_ids": [
+        "FIL-01",
+        "FIL-03"
+      ],
+      "prn_primer": [
+        "PRN-16",
+        "PRN-01"
+      ],
+      "prn_pendukung": [
+        "PRN-03",
+        "PRN-09"
+      ],
+      "rujukan_teks": "Thomsen et al. (2009); Koskela (2000)"
+    }
+  ],
+  "metode": [
+    {
+      "id": "MTD-01",
+      "nama": "Last Planner System (LPS)",
+      "ranah_lci_primer": "OPS",
+      "ranah_lci_sekunder": [
+        "ORG"
+      ],
+      "fokus_lapangan": true,
+      "kajian_literatur": "Ballard, H. G. (2000). *The Last Planner System of Production Control* [Disertasi Doktor, University of Birmingham]. https://bham-theses.eprints-hosting.org/id/eprint/4789/ ; Ballard, G., & Tommelein, I. (2021). Current Process Benchmark for the Last Planner® System of Project Planning and Control. *Lean Construction Journal*, 53–155. https://doi.org/10.60164/47e7h7a1b",
+      "karakteristik": "Sistem pengendalian produksi kolaboratif berjenjang yang melindungi regu kerja lapangan dari ketidakpastian aliran kerja melalui perencanaan tarik dan penghilangan hambatan (*make-ready*).",
+      "fitur_utama": "*Master/Phase Pull Planning*, *Lookahead Planning* (3–6 minggu) dengan *Constraint Analysis*, *Weekly Work Plan (WWP)* berbasis janji andal (*reliable promising*), *Daily Huddle*, serta metrik `PPC` (*Percent Plan Complete*) dan *Reasons for Non-Completion (RNC)*.",
+      "prn_primer": [
+        "PRN-03",
+        "PRN-09",
+        "PRN-10",
+        "PRN-12",
+        "PRN-15"
+      ],
+      "prn_sekunder": [
+        "PRN-02",
+        "PRN-04",
+        "PRN-07",
+        "PRN-08"
+      ],
+      "konteks_kecocokan": "Semua fase proyek (desain hingga konstruksi lapangan), sangat efektif pada proyek berketergantungan antarsubkontraktor tinggi dan variabilitas lapangan besar.",
+      "aktor_kunci": "Manajer Proyek, *Site Manager*, *Superintendent*, Mandor/Kepala Regu (*Last Planners*), Subkontraktor spesialis, dan Fasilitator Lean.",
+      "proses_kerja": "1) Susun *Milestone & Phase Pull Plan* mundur bersama; 2) Tarik ke *Lookahead* dan bersihkan 7 prasyarat (*make-ready*); 3) Komitmen tugas siap-kerja pada *WWP*; 4) Pantau harian (*huddle*); 5) Hitung `PPC`, analisis akar *RNC*, dan perbaiki siklus berikutnya.",
+      "prasyarat_dan_batasan": "**Prasyarat keras:** komitmen kehadiran rutin pengambil keputusan lapangan & subkontraktor; tidak boleh dipakai sebagai alat menyalahkan (*blaming*) saat `PPC` rendah. **Batasan:** tidak menggantikan desain produk/kontrak komersial."
+    },
+    {
+      "id": "MTD-02",
+      "nama": "Takt Planning and Takt Control (TPTC)",
+      "ranah_lci_primer": "OPS",
+      "ranah_lci_sekunder": [],
+      "fokus_lapangan": true,
+      "kajian_literatur": "Frandson, A., Berghede, K., & Tommelein, I. D. (2013). Takt Time Planning for Construction of Exterior Cladding. *Proc. IGLC 21*, 527–536. https://www.iglc.net/papers/details/902 ; Binninger, M., Dlouhy, J., & Haghsheno, S. (2017). Technical Takt Planning and Takt Control in Construction. *Proc. IGLC 25*, 605–612. https://doi.org/10.24928/2017/0297 ; Dlouhy, J., Binninger, M., & Haghsheno, S. (2019). Buffer Management in Takt Planning. *Proc. IGLC 27*, 429–440. https://doi.org/10.24928/2019/0226",
+      "karakteristik": "Sistem penjadwalan dan pengendalian aliran berirama (*cadence*) yang membagi ruang kerja menjadi zona-zona seimbang (*takt areas*) dengan durasi baku (*takt time*) agar regu bergerak berurutan tanpa saling menabrak.",
+      "fitur_utama": "Zonasi ruang (*Takt Areas*), penentuan irama (*Takt Time*), paket kerja seragam (*Work Packages*), kereta regu (*Trade Wagon/Train*), penyangga kapasitas/waktu terencana, dan papan kendali *Takt* harian.",
+      "prn_primer": [
+        "PRN-03",
+        "PRN-04",
+        "PRN-08",
+        "PRN-09"
+      ],
+      "prn_sekunder": [
+        "PRN-02",
+        "PRN-07",
+        "PRN-10",
+        "PRN-14"
+      ],
+      "konteks_kecocokan": "Pekerjaan konstruksi yang berulang secara spasial (gedung bertingkat, rusun, rumah sakit, *finishing* interior, fasad, infrastruktur koridor linear).",
+      "aktor_kunci": "*Production Engineer*, *Site Manager*, *Superintendent*, dan Kepala Regu subkontraktor.",
+      "proses_kerja": "1) Kumpulkan data volume & durasi kerja; 2) Bagi proyek menjadi zona *Takt* seimbang; 3) Pahami urutan antarregu; 4) Seimbangkan kapasitas regu terhadap *Takt Time*; 5) Kendalikan serah terima zona harian dengan *buffer* terukur.",
+      "prasyarat_dan_batasan": "**Prasyarat keras:** desain dan suplai material sudah stabil (*make-ready* LPS berjalan) agar kereta regu tidak macet total. **Batasan:** kurang cocok pada pekerjaan tunggal non-repetitif dengan ruang tidak terstruktur."
+    },
+    {
+      "id": "MTD-03",
+      "nama": "Location-Based Management System (LBMS)",
+      "ranah_lci_primer": "OPS",
+      "ranah_lci_sekunder": [],
+      "fokus_lapangan": true,
+      "kajian_literatur": "Seppänen, O., Ballard, G., & Pesonen, S. (2010). The Combination of Last Planner System and Location-Based Management System. *Lean Construction Journal*, 43–54. https://doi.org/10.60164/87i4g2d4i",
+      "karakteristik": "Metode perencanaan dan pengendalian produksi berbasis lokasi fisik menggunakan garis aliran (*flowline*) untuk menjaga kontinuitas regu kerja dan mendeteksi dini benturan ruang serta keterlambatan laju produksi.",
+      "fitur_utama": "Hierarki lokasi (*Location Breakdown Structure*), kuantitas per lokasi, diagram *flowline*, penyangga waktu/ruang antargaris produksi, dan peramalan peringatan dini (*alarm*) berbasis laju produksi aktual.",
+      "prn_primer": [
+        "PRN-03",
+        "PRN-07",
+        "PRN-08"
+      ],
+      "prn_sekunder": [
+        "PRN-02",
+        "PRN-04",
+        "PRN-10",
+        "PRN-14"
+      ],
+      "konteks_kecocokan": "Proyek gedung bertingkat, infrastruktur bersegmen, atau proyek dengan banyak lokasi paralel yang membutuhkan kesinambungan regu dan pemantauan laju produksi terukur.",
+      "aktor_kunci": "*Planner / Production Control Engineer*, *Site Manager*, dan Subkontraktor.",
+      "proses_kerja": "1) Tetapkan *Location Breakdown Structure*; 2) Hitung kuantitas kerja per lokasi; 3) Susun jadwal *flowline* dengan penyangga; 4) Catat kemajuan aktual per lokasi; 5) Terbitkan peringatan dini bila garis produksi saling mendekati.",
+      "prasyarat_dan_batasan": "**Prasyarat keras:** ketersediaan data volume (BoQ) yang terpecah per lokasi dan disiplin pembaruan progres mingguan. **Batasan:** bersifat teknis-analitis; perlu dipadukan dengan LPS agar komitmen sosial lapangan berjalan."
+    },
+    {
+      "id": "MTD-04",
+      "nama": "Value Stream Mapping (VSM)",
+      "ranah_lci_primer": "OPS",
+      "ranah_lci_sekunder": [
+        "ORG"
+      ],
+      "fokus_lapangan": true,
+      "kajian_literatur": "Rother, M., & Shook, J. (2003). *Learning to See: Value-Stream Mapping to Create Value and Eliminate Muda* (Version 1.3). Lean Enterprise Institute; Arefazar, Y., & Rybkowski, Z. K. (2022). Developing & Testing a Value Stream Map Simulation: Helping the Construction Industry Learn to See. *Proc. IGLC 30*. https://doi.org/10.24928/2022/0135",
+      "karakteristik": "Metode pemetaan diagnostik aliran material dan informasi dari ujung ke ujung untuk menyingkap pemborosan tersembunyi, antrean, waktu tunggu (*lead time*), dan titik *bottleneck* sebelum merancang kondisi masa depan.",
+      "fitur_utama": "Peta Kondisi Kini (*Current State Map*) dengan metrik *Process Time*, *Lead Time*, *WIP*, dan *%C&A*, identifikasi titik *kaizen burst*, Peta Kondisi Masa Depan (*Future State Map*), dan rencana implementasi.",
+      "prn_primer": [
+        "PRN-01",
+        "PRN-02",
+        "PRN-04",
+        "PRN-07",
+        "PRN-08"
+      ],
+      "prn_sekunder": [
+        "PRN-05",
+        "PRN-12",
+        "PRN-13",
+        "PRN-16"
+      ],
+      "konteks_kecocokan": "Alur proses berulang atau lintas fungsi yang macet: pengadaan & persetujuan *shop drawing*/RFI, pabrikasi pracetak/baja, logistik material, hingga siklus pengecoran/pemasangan.",
+      "aktor_kunci": "Tim lintas fungsi (Perencana, Pengadaan, *Engineering*, Lapangan, Pemasok) dipandu Fasilitator Lean.",
+      "proses_kerja": "1) Pilih keluarga proses/produk; 2) Telusuri lapangan (*Gemba*) dan gambar *Current State Map* dengan data nyata; 3) Analisis pemborosan & rasio nilai tambah; 4) Rancang *Future State Map*; 5) Jalankan rencana aksi perbaikan.",
+      "prasyarat_dan_batasan": "**Prasyarat keras:** harus berbasis pengamatan data aktual (*Gemba*), bukan asumsi ruang rapat. **Batasan:** VSM adalah peta diagnosis & rancangan; tanpa eksekusi rencana aksi ia hanya menjadi poster."
+    },
+    {
+      "id": "MTD-05",
+      "nama": "5S Workplace Organization",
+      "ranah_lci_primer": "OPS",
+      "ranah_lci_sekunder": [],
+      "fokus_lapangan": true,
+      "kajian_literatur": "Hirano, H. (1995). *5 Pillars of the Visual Workplace: The Sourcebook for 5S Implementation*. Productivity Press; Leino, A., Heinonen, R., & Kiurula, M. (2014). Improving safety performance through 5S program. *Proc. IGLC 22*, 1401–1412. https://www.iglc.net/papers/details/1027",
+      "karakteristik": "Metode penataan ruang kerja lapangan, gudang, dan bengkel kerja secara sistematis melalui lima langkah (*Seiri, Seiton, Seiso, Seiketsu, Shitsuke*) untuk menghapus waktu mencari, penumpukan barang tak perlu, dan bahaya K3.",
+      "fitur_utama": "*Red-tag* pemilahan barang, penandaan zona & bayangan alat (*shadow board*), standar kebersihan harian, audit skor 5S berkala, dan visualisasi standar area kerja.",
+      "prn_primer": [
+        "PRN-02",
+        "PRN-05",
+        "PRN-07",
+        "PRN-14"
+      ],
+      "prn_sekunder": [
+        "PRN-11",
+        "PRN-12",
+        "PRN-15"
+      ],
+      "konteks_kecocokan": "Semua area proyek konstruksi: *laydown area*, gudang material, *bar bending yard*, bengkel MEP, zona kerja lantai, hingga direksi keet.",
+      "aktor_kunci": "Seluruh pekerja lapangan, Mandor, Staf Logistik/Gudang, Petugas K3 (*HSE*), dan *Site Manager*.",
+      "proses_kerja": "1) *Seiri* (pilah & singkirkan barang tak terpakai); 2) *Seiton* (tetapkan lokasi baku & label jelas); 3) *Seiso* (bersihkan & inspeksi dini); 4) *Seiketsu* (bakukan aturan visual); 5) *Shitsuke* (audit rutin & pembiasaan).",
+      "prasyarat_dan_batasan": "**Prasyarat keras:** konsistensi kepemimpinan lapangan & fasilitas penyimpanan dasar. **Batasan:** sering merosot menjadi sekadar ‘kerja bakti bersih-bersih’ bila langkah 4–5 tidak dijalankan."
+    },
+    {
+      "id": "MTD-06",
+      "nama": "Visual Management (VM)",
+      "ranah_lci_primer": "OPS",
+      "ranah_lci_sekunder": [
+        "ORG"
+      ],
+      "fokus_lapangan": true,
+      "kajian_literatur": "Tezel, A., Koskela, L., Tzortzopoulos, P., Formoso, C. T., & Alves, T. (2015). Visual Management in Brazilian Construction Companies: Taxonomy and Guidelines for Implementation. *Journal of Management in Engineering*, 31(6). https://doi.org/10.1061/(ASCE)ME.1943-5479.0000354 ; Tezel, A., Koskela, L. J., & Tzortzopoulos, P. (2013). Visual Management in Industrial Construction. *Proc. IGLC 21*, 471–480. https://www.iglc.net/papers/details/953",
+      "karakteristik": "Sistem komunikasi berbasis perangkat visual di tempat kerja agar status produksi, standar kerja, keselamatan, dan penyimpangan (*abnormalities*) langsung terbaca sekilas oleh siapa pun tanpa perlu bertanya.",
+      "fitur_utama": "Papan produksi/*PPC* harian, peta zonasi & alur logistik lapangan, indikator batas stok (*min–max*), kode warna material/K3, papan *andon*/eskalasi masalah, dan standar kerja bergambar.",
+      "prn_primer": [
+        "PRN-07",
+        "PRN-14",
+        "PRN-15"
+      ],
+      "prn_sekunder": [
+        "PRN-02",
+        "PRN-10",
+        "PRN-11",
+        "PRN-12"
+      ],
+      "konteks_kecocokan": "Lapangan konstruksi, area logistik, ruang *huddle* harian, hingga ruang koordinasi proyek.",
+      "aktor_kunci": "*Site Engineer*, Mandor, Petugas K3, Logistik, dan seluruh tenaga kerja lapangan.",
+      "proses_kerja": "1) Identifikasi informasi kritis yang sering salah atau dicari; 2) Rancang perangkat visual sederhana & mudah dibaca di lokasi kerja; 3) Tetapkan penanggung jawab pembaruan; 4) Gunakan visual dalam *huddle* harian untuk memicu tindakan cepat.",
+      "prasyarat_dan_batasan": "**Prasyarat keras:** informasi harus selalu mutakhir dan terhubung ke mekanisme tindak lanjut. **Batasan:** papan visual yang usang justru menurunkan kepercayaan tim."
+    },
+    {
+      "id": "MTD-07",
+      "nama": "Lean Logistics & Just-in-Time (JIT) Delivery",
+      "ranah_lci_primer": "OPS",
+      "ranah_lci_sekunder": [
+        "COM"
+      ],
+      "fokus_lapangan": true,
+      "kajian_literatur": "Mossman, A. (2007). Lean Logistics: Helping to Create Value by Bringing People, Information, Plant, Equipment and Materials Together at the Workface. *Proc. IGLC 15*, 198–211. https://www.iglc.net/papers/details/472 ; Hamzeh, F. R., Tommelein, I. D., Ballard, G., & Kaminsky, P. M. (2007). Logistics Centers to Support Project-Based Production. *Proc. IGLC 15*, 181–191. https://www.iglc.net/papers/details/470 ; Tommelein, I. D., & Li, A. E. Y. (1999). Just-in-Time Concrete Delivery. *Proc. IGLC 7*, 97–108. https://www.iglc.net/papers/details/86 ; Vrijhoef, R., & Koskela, L. (2000). The Four Roles of Supply Chain Management in Construction. *European Journal of Purchasing & Supply Management*, 6(3–4), 169–178. https://doi.org/10.1016/S0969-7012(00)00013-7",
+      "karakteristik": "Pengelolaan aliran material dan peralatan dari pemasok hingga titik pasang (*workface*) secara terkendali, terpaket (*kitting*), dan tepat waktu agar mengurangi penumpukan *WIP*, *double handling*, dan kemacetan lahan.",
+      "fitur_utama": "Pusat konsolidasi/logistik (*Logistics Center*), *kitting* material per zona/hari, penjadwalan slot bongkar muat (*delivery time-slot*), pemisahan peran logistik dari pekerja ahli, dan integrasi jadwal tarik lapangan dengan pemasok.",
+      "prn_primer": [
+        "PRN-02",
+        "PRN-04",
+        "PRN-08",
+        "PRN-09",
+        "PRN-16"
+      ],
+      "prn_sekunder": [
+        "PRN-03",
+        "PRN-05",
+        "PRN-06",
+        "PRN-10"
+      ],
+      "konteks_kecocokan": "Proyek di lahan sempit/perkotaan, gedung bertingkat dengan keterbatasan *hoist/tower crane*, proyek beton cor/pracetak/baja dengan volume pengiriman tinggi.",
+      "aktor_kunci": "Manajer Logistik, Tim Pengadaan, Pemasok/Subkontraktor, Operator *Crane/Hoist*, dan *Site Manager*.",
+      "proses_kerja": "1) Hubungkan rencana *Lookahead* lapangan dengan jadwal pasok; 2) Atur *kitting* & ukuran *batch* pengiriman kecil; 3) Kunci slot waktu bongkar & jalur distribusi vertikal; 4) Pantau ketepatan pasok (*OTIF*) dan umpan balik ke pemasok.",
+      "prasyarat_dan_batasan": "**Prasyarat keras:** keandalan jadwal tarik lapangan (LPS/Takt) dan koordinasi komitmen dengan pemasok. **Batasan:** JIT murni tanpa penyangga terukur berisiko memicu *starvation* bila keandalan lalu lintas/pemasok rendah."
+    },
+    {
+      "id": "MTD-08",
+      "nama": "Kanban Material Pull System",
+      "ranah_lci_primer": "OPS",
+      "ranah_lci_sekunder": [],
+      "fokus_lapangan": true,
+      "kajian_literatur": "Arbulu, R., Ballard, G., & Harper, N. (2003). Kanban in Construction. *Proc. IGLC 11*, Virginia Tech, Blacksburg, VA. https://www.iglc.net/papers/Details/225",
+      "karakteristik": "Mekanisme sinyal tarik visual (*kanban card / two-bin / supermarket*) untuk mengisi ulang material standar atau komponen berulang hanya ketika pemakaian aktual di lapangan memicu batas isi ulang.",
+      "fitur_utama": "Kartu/sinyal *Kanban*, sistem dua wadah (*two-bin*), *supermarket* material di lokasi dengan batas `WIP`/stok maksimum-minimum, dan perjanjian isi ulang cepat dengan pemasok.",
+      "prn_primer": [
+        "PRN-02",
+        "PRN-07",
+        "PRN-09"
+      ],
+      "prn_sekunder": [
+        "PRN-03",
+        "PRN-04",
+        "PRN-05"
+      ],
+      "konteks_kecocokan": "Material konstruksi standar yang dikonsumsi berulang dan bervolume stabil (pengikat/baut, kabel, pipa standar, *fitting*, bahan habis pakai, aksesori *finishing*).",
+      "aktor_kunci": "Staf Gudang/Logistik, Mandor lapangan, Tim Pengadaan, dan Pemasok lokal.",
+      "proses_kerja": "1) Klasifikasikan item standar (*Make-to-Stock*); 2) Hitung batas stok penyangga & ukuran wadah berdasarkan laju konsumsi dan *lead time* pemasok; 3) Pasang kartu/sinyal tarik; 4) Isi ulang otomatis setiap kartu/wadah kosong diterima.",
+      "prasyarat_dan_batasan": "**Prasyarat keras:** permintaan item cukup berulang dan pemasok mampu mengirim cepat dalam lot kecil. **Batasan:** *Kanban* tidak cocok untuk komponen *Engineer-to-Order (ETO)* unik sekali pakai."
+    },
+    {
+      "id": "MTD-09",
+      "nama": "Poka-Yoke (Mistakeproofing)",
+      "ranah_lci_primer": "OPS",
+      "ranah_lci_sekunder": [],
+      "fokus_lapangan": true,
+      "kajian_literatur": "Tommelein, I. D. (2008). ‘Poka Yoke’ or Quality by Mistake Proofing Design and Construction Systems. *Proc. IGLC 16*, 195–205. https://www.iglc.net/papers/details/614 ; Tommelein, I. D. (2019). Principles of Mistakeproofing and Inventive Problem Solving (TRIZ). *Proc. IGLC 27*. https://www.iglc.net/papers/details/1710",
+      "karakteristik": "Perancangan perangkat fisik, geometris, atau prosedural pada desain dan metode kerja lapangan agar kesalahan manusia mustahil terjadi atau segera terdeteksi di sumber sebelum menjadi cacat (*rework*).",
+      "fitur_utama": "Konektor asimetris anti-terbalik, mal/jig pembesian & pemasangan, kode warna & dimensi khusus, daftar periksa pengunci (*interlock*), dan inspeksi di sumber (*source inspection*).",
+      "prn_primer": [
+        "PRN-03",
+        "PRN-05",
+        "PRN-11"
+      ],
+      "prn_sekunder": [
+        "PRN-02",
+        "PRN-07",
+        "PRN-14"
+      ],
+      "konteks_kecocokan": "Pekerjaan berulang dengan risiko cacat/keselamatan tinggi: pemasangan MEP, koneksi pracetak/baja, pembesian/bekisting, pencampuran material, hingga detail gambar kerja.",
+      "aktor_kunci": "*Site Engineer*, *QA/QC*, Perancang/Fabrikator, dan Kepala Regu lapangan.",
+      "proses_kerja": "1) Identifikasi kesalahan/cacat berulang (*rework* atau insiden K3); 2) Analisis penyebab kesalahan manusia/proses; 3) Rancang perangkat pencegah fisik atau detektor dini berbiaya rendah; 4) Uji di lapangan dan bakukan.",
+      "prasyarat_dan_batasan": "**Prasyarat keras:** budaya melapor kesalahan secara terbuka tanpa takut disalahkan. **Batasan:** memerlukan kreativitas rekayasa spesifik per jenis pekerjaan; tidak semua kesalahan dapat dicegah secara fisik."
+    },
+    {
+      "id": "MTD-10",
+      "nama": "First Run Studies (FRS) & Standardized Work",
+      "ranah_lci_primer": "OPS",
+      "ranah_lci_sekunder": [],
+      "fokus_lapangan": true,
+      "kajian_literatur": "Ballard, G., & Howell, G. (1997). Implementing Lean Construction: Improving Downstream Performance. Dalam L. Alarcón (Ed.), *Lean Construction*. Balkema; IGLC (2015). First Run Studies and Standard Work in Construction. *Proc. IGLC 23*. https://iglc.net/Papers/Details/1231/pdf ; Liker, J. K. (2004). *The Toyota Way*. McGraw-Hill.",
+      "karakteristik": "Uji coba terstruktur berbasis siklus PDCA pada eksekusi pertama suatu operasi konstruksi berulang untuk menemukan metode paling aman, cepat, dan bermutu, lalu membakukannya sebagai *Standardized Work*.",
+      "fitur_utama": "Siklus *Plan–Do–Check–Act (PDCA)* lapangan, pengukuran waktu siklus & studi gerakan/kru, lembar kerja standar bergambar (*Standard Work Sheet*), dan sesi evaluasi bersama regu pelaksana.",
+      "prn_primer": [
+        "PRN-03",
+        "PRN-11",
+        "PRN-12",
+        "PRN-13",
+        "PRN-14"
+      ],
+      "prn_sekunder": [
+        "PRN-02",
+        "PRN-04",
+        "PRN-05",
+        "PRN-15"
+      ],
+      "konteks_kecocokan": "Pekerjaan konstruksi berulang bernilai/berisiko tinggi (pemasangan fasad, pengecoran zona tipikal, instalasi modul MEP, pemasangan dinding/lantai) sebelum digandakan ke seluruh proyek.",
+      "aktor_kunci": "*Superintendent*, *Site Engineer*, Mandor, Regu Pelaksana, dan *QA/QC–HSE*.",
+      "proses_kerja": "1) Rencanakan metode, urutan, alat, & keselamatan (*Plan*); 2) Laksanakan operasi perdana sambil diukur/direkam (*Do*); 3) Evaluasi hambatan, waktu siklus, & mutu bersama regu (*Check*); 4) Perbaiki dan kunci sebagai standar kerja (*Act*).",
+      "prasyarat_dan_batasan": "**Prasyarat keras:** alokasi waktu persiapan sebelum produksi massal dimulai dan pelibatan langsung regu kerja. **Batasan:** kurang efisien untuk pekerjaan sekali jadi yang tidak berulang."
+    },
+    {
+      "id": "MTD-11",
+      "nama": "Work Structuring (Integrated Product–Process Design)",
+      "ranah_lci_primer": "OPS",
+      "ranah_lci_sekunder": [
+        "ORG"
+      ],
+      "fokus_lapangan": true,
+      "kajian_literatur": "Tsao, C. C. Y., Tommelein, I. D., Swanlund, E. S., & Howell, G. A. (2004). Work Structuring to Achieve Integrated Product–Process Design. *Journal of Construction Engineering and Management*, 130(6), 780–789. https://doi.org/10.1061/(ASCE)0733-9364(2004)130:6(780)",
+      "karakteristik": "Perancangan struktur paket kerja, ukuran *batch*, batas serah terima antarregu, dan titik dekupel (*point of decoupling*) sejak tahap desain–prakonstruksi agar desain produk selaras dengan aliran produksi lapangan.",
+      "fitur_utama": "Pemecahan paket produksi (*production units*), penentuan ukuran *batch* & *hand-off* antarspesialis, penyelarasan *constructability*, dan perancangan *make-to-order / prefabrication*.",
+      "prn_primer": [
+        "PRN-05",
+        "PRN-06",
+        "PRN-08",
+        "PRN-13",
+        "PRN-16"
+      ],
+      "prn_sekunder": [
+        "PRN-01",
+        "PRN-02",
+        "PRN-03",
+        "PRN-04"
+      ],
+      "konteks_kecocokan": "Tahap perancangan teknis, prakonstruksi, hingga persiapan pelaksanaan struktur/MEP/fasad di mana keputusan desain sangat menentukan kemudahan aliran lapangan.",
+      "aktor_kunci": "Perancang/Arsitek–Insinyur, *Preconstruction Manager*, Kontraktor Utama, Subkontraktor spesialis, dan Fabrikator.",
+      "proses_kerja": "1) Tinjau desain terhadap implikasi aliran & serah terima lapangan; 2) Definisikan unit produksi, urutan, & ukuran *batch*; 3) Sesuaikan detail produk atau batas kontrak/paket agar aliran lancar; 4) Turunkan menjadi struktur *Takt*/LPS.",
+      "prasyarat_dan_batasan": "**Prasyarat keras:** keterlibatan kontraktor/spesialis cukup awal sebelum paket pengadaan dan gambar kerja terkunci kaku. **Batasan:** terhambat pada kontrak *Design–Bid–Build* murni yang memisahkan desain dan konstruksi."
+    },
+    {
+      "id": "MTD-12",
+      "nama": "A3 Problem Solving & Structured Kaizen",
+      "ranah_lci_primer": "OPS",
+      "ranah_lci_sekunder": [
+        "ORG"
+      ],
+      "fokus_lapangan": true,
+      "kajian_literatur": "Parrish, K., Tommelein, I. D., & Ballard, G. (2009). Use of A3 Reports to Focus Design and Construction Conversations. *Proc. Construction Research Congress 2009*, 360–369. https://doi.org/10.1061/41020(339)37",
+      "karakteristik": "Metode pemecahan masalah, pembelajaran, dan perbaikan berkelanjutan dalam satu lembar visual (A3) berbasis alur ilmiah PDCA untuk memastikan solusi menyasar akar masalah, bukan gejala permukaan.",
+      "fitur_utama": "Struktur satu lembar A3 (latar belakang, kondisi kini, target, analisis akar masalah *5-Why / Fishbone*, tindakan penanggulangan, rencana implementasi, dan verifikasi tindak lanjut) yang dibahas secara kolaboratif.",
+      "prn_primer": [
+        "PRN-07",
+        "PRN-12",
+        "PRN-15"
+      ],
+      "prn_sekunder": [
+        "PRN-01",
+        "PRN-02",
+        "PRN-11",
+        "PRN-14"
+      ],
+      "konteks_kecocokan": "Masalah produksi/mutu/K3 yang berulang di lapangan, analisis *RNC* kronis pada LPS, maupun pengambilan keputusan perbaikan lintas tim.",
+      "aktor_kunci": "Pemilik masalah (*A3 author*: *Site Engineer / Supervisor*), Pembimbing (*coach*), dan tim lintas fungsi terkait.",
+      "proses_kerja": "1) Rumuskan masalah dengan data lapangan (*Gemba*); 2) Gali akar masalah (*5-Why*); 3) Tetapkan target & opsi tindakan; 4) Eksekusi uji coba; 5) Verifikasi hasil & bakukan bila berhasil.",
+      "prasyarat_dan_batasan": "**Prasyarat keras:** disiplin berbasis fakta lapangan dan dialog terbuka antarlevel. **Batasan:** tidak efektif jika A3 sekadar diisi sebagai laporan administratif pascakejadian."
+    },
+    {
+      "id": "MTD-13",
+      "nama": "Lean–BIM Production Control & Visual Coordination",
+      "ranah_lci_primer": "OPS",
+      "ranah_lci_sekunder": [
+        "ORG"
+      ],
+      "fokus_lapangan": true,
+      "kajian_literatur": "Sacks, R., Koskela, L., Dave, B. A., & Owen, R. (2010). Interaction of Lean and Building Information Modeling in Construction. *Journal of Construction Engineering and Management*, 136(9), 968–980. https://doi.org/10.1061/(ASCE)CO.1943-7862.0000203",
+      "karakteristik": "Integrasi pemodelan informasi bangunan (BIM 3D/4D) ke dalam alur produksi Lean untuk visualisasi ruang-waktu, deteksi benturan (*clash detection*) dini, penarikan informasi desain tepat waktu, dan dukungan visual *lookahead* lapangan.",
+      "fitur_utama": "Koordinasi model 3D lintas disiplin sebelum konstruksi, simulasi 4D berbasis zona/*Takt*, visualisasi status kesiapan kerja (*make-ready*), dan ekstraksi kuantitas/fabrikasi akurat.",
+      "prn_primer": [
+        "PRN-03",
+        "PRN-07",
+        "PRN-10",
+        "PRN-11",
+        "PRN-13"
+      ],
+      "prn_sekunder": [
+        "PRN-01",
+        "PRN-02",
+        "PRN-04",
+        "PRN-08"
+      ],
+      "konteks_kecocokan": "Proyek gedung/infrastruktur dengan kepadatan MEP tinggi, fabrikasi *off-site*, atau koordinasi lintas disiplin yang kompleks.",
+      "aktor_kunci": "Koordinator BIM, Perancang, *Site Engineer*, Subkontraktor MEP/Struktur, dan Fabrikator.",
+      "proses_kerja": "1) Susun model terpadu sesuai tingkat kedalaman produksi; 2) Jalankan *clash detection* sebelum *make-ready* lapangan; 3) Tautkan model ke zona *Lookahead/Takt*; 4) Sajikan visual 3D/4D pada rapat produksi lapangan.",
+      "prasyarat_dan_batasan": "**Prasyarat keras:** ketersediaan model BIM yang mutakhir, standar pertukaran data, dan SDM kompeten. **Batasan:** BIM tanpa proses Lean (LPS/Takt) sering hanya menghasilkan model bagus tanpa memperbaiki aliran lapangan."
+    },
+    {
+      "id": "MTD-14",
+      "nama": "Choosing by Advantages (CBA)",
+      "ranah_lci_primer": "ORG",
+      "ranah_lci_sekunder": [
+        "OPS"
+      ],
+      "fokus_lapangan": false,
+      "kajian_literatur": "Arroyo, P., Tommelein, I. D., & Ballard, G. (2012). Deciding a Sustainable Alternative by Choosing by Advantages in the AEC Industry. *Proc. IGLC 20*. https://iglc.net/Papers/Details/748 ; Arroyo, P., Tommelein, I. D., & Ballard, G. (2014). Comparing Weighting Rating and Calculating vs. Choosing by Advantages to Make Design Choices. *Proc. IGLC 22*, 401–412. https://www.iglc.net/Papers/Details/992",
+      "karakteristik": "Sistem pengambilan keputusan kolaboratif berbasis fakta yang membandingkan *keunggulan (advantages)* antaralternatif secara transparan terlebih dahulu sebelum mempertimbangkan biaya, menggantikan pembobotan subjektif (*WRC*).",
+      "fitur_utama": "Identifikasi alternatif, penetapan faktor & kriteria *must/want*, perangkuman atribut faktual, penentuan keunggulan tiap alternatif, pembobotan kepentingan keunggulan (*Importance of Advantages*, IoA), lalu perbandingan IoA terhadap biaya.",
+      "prn_primer": [
+        "PRN-01",
+        "PRN-07",
+        "PRN-15",
+        "PRN-16"
+      ],
+      "prn_sekunder": [
+        "PRN-02",
+        "PRN-12"
+      ],
+      "konteks_kecocokan": "Pemilihan sistem struktur/MEP, metode pelaksanaan, material berkelanjutan, atau pemilihan subkontraktor/pemasok yang melibatkan banyak pemangku kepentingan.",
+      "aktor_kunci": "Pemilik Proyek, Perancang, Kontraktor, Subkontraktor spesialis, dan Fasilitator CBA.",
+      "proses_kerja": "1) Tetapkan alternatif & faktor; 2) Kumpulkan data atribut objektif; 3) Tentukan keunggulan masing-masing alternatif; 4) Sepakati skala *Importance of Advantages*; 5) Evaluasi *trade-off* nilai keunggulan terhadap biaya.",
+      "prasyarat_dan_batasan": "**Prasyarat keras:** keterbukaan data teknis dan partisipasi pemangku kepentingan kunci. **Batasan:** memakan waktu lebih panjang untuk keputusan rutin berisiko rendah."
+    },
+    {
+      "id": "MTD-15",
+      "nama": "Set-Based Design (SBD)",
+      "ranah_lci_primer": "ORG",
+      "ranah_lci_sekunder": [
+        "OPS"
+      ],
+      "fokus_lapangan": false,
+      "kajian_literatur": "Parrish, K., Wong, J.-M., Tommelein, I. D., & Stojadinovic, B. (2008). Set-Based Design: Case Study on Innovative Hospital Design. *Proc. IGLC 16*, 413–424. https://www.iglc.net/papers/details/597",
+      "karakteristik": "Pendekatan perancangan serempak yang mempertahankan beberapa alternatif solusi desain hingga saat bertanggung jawab terakhir (*Last Responsible Moment*) dan mengeliminasi opsi secara bertahap berbasis data untuk mencegah *rework* desain.",
+      "fitur_utama": "Eksplorasi ruang desain secara paralel, evaluasi lintas disiplin terhadap kriteria nilai–biaya–konstruktabilitas, penundaan keputusan hingga *Last Responsible Moment*, dan konvergensi bertahap (sering dipadukan dengan A3 & CBA).",
+      "prn_primer": [
+        "PRN-01",
+        "PRN-06",
+        "PRN-16"
+      ],
+      "prn_sekunder": [
+        "PRN-02",
+        "PRN-03",
+        "PRN-11"
+      ],
+      "konteks_kecocokan": "Tahap perancangan konseptual hingga pengembangan desain pada proyek kompleks atau sarat ketidakpastian regulasi/teknologi.",
+      "aktor_kunci": "Pemilik, Arsitek, Insinyur Struktur/MEP, Kontraktor (*Preconstruction*), dan Subkontraktor kunci.",
+      "proses_kerja": "1) Petakan ruang solusi & beberapa himpunan alternatif; 2) Uji kelayakan lintas disiplin secara paralel; 3) Saring opsi lemah berbasis bukti (A3/CBA); 4) Kunci desain pada *Last Responsible Moment*.",
+      "prasyarat_dan_batasan": "**Prasyarat keras:** kesediaan pemilik mendanai eksplorasi awal dan komunikasi intensif lintas disiplin. **Batasan:** sulit diterapkan pada pola desain konvensional berbiaya tetap sempit tanpa *early contractor involvement*."
+    },
+    {
+      "id": "MTD-16",
+      "nama": "Big Room (Obeya) Colocation",
+      "ranah_lci_primer": "ORG",
+      "ranah_lci_sekunder": [
+        "OPS"
+      ],
+      "fokus_lapangan": false,
+      "kajian_literatur": "Thomsen, C., Darrington, J., Dunne, D., & Lichtig, W. (2009). *Managing Integrated Project Delivery*. CMAA. https://lean-construction-gcs.storage.googleapis.com/wp-content/uploads/2022/08/08161051/CMAA_Managing_Integrated_Project_Delivery_1-1.pdf ; Lean Construction Institute (LCI). *Effective Big Room*. https://leanconstruction.org/about/lean-tenets/",
+      "karakteristik": "Ruang kerja bersama (fisik maupun virtual terstruktur) yang menyatukan pemilik, perancang, kontraktor, dan subkontraktor kunci beserta papan visual proyek untuk memangkas waktu tunggu koordinasi dan mempercepat keputusan lintas disiplin.",
+      "fitur_utama": "Kolokasi lintas organisasi secara rutin, dinding visual (*Obeya*) memuat jadwal *Pull/Takt*, target biaya, risiko, A3, dan agenda rapat terstruktur lintas klaster disiplin.",
+      "prn_primer": [
+        "PRN-04",
+        "PRN-07",
+        "PRN-15",
+        "PRN-16"
+      ],
+      "prn_sekunder": [
+        "PRN-02",
+        "PRN-08",
+        "PRN-10",
+        "PRN-12"
+      ],
+      "konteks_kecocokan": "Proyek kompleks dengan kebutuhan koordinasi intensif antarperancang, kontraktor, dan pemilik pada fase desain, prakonstruksi, hingga pelaksanaan.",
+      "aktor_kunci": "Pemilik, Arsitek, Insinyur, Kontraktor Utama, Subkontraktor utama, dan Fasilitator Lean.",
+      "proses_kerja": "1) Tetapkan ruang & jadwal temu rutin klaster; 2) Tampilkan status visual seluruh aliran kerja di dinding; 3) Selesaikan hambatan lintas disiplin secara langsung; 4) Catat komitmen dan evaluasi efektivitas sesi (*Plus/Delta*).",
+      "prasyarat_dan_batasan": "**Prasyarat keras:** mandat pengambil keputusan hadir langsung dan fasilitasi rapat yang ketat. **Batasan:** tanpa agenda dan visual terstruktur, *Big Room* mudah berubah menjadi rapat panjang tidak produktif."
+    },
+    {
+      "id": "MTD-17",
+      "nama": "Target Value Design / Delivery (TVD)",
+      "ranah_lci_primer": "COM",
+      "ranah_lci_sekunder": [
+        "ORG",
+        "OPS"
+      ],
+      "fokus_lapangan": false,
+      "kajian_literatur": "Zimina, D., Ballard, G., & Pasquire, C. (2012). Target value design: using collaboration and a lean approach to reduce construction cost. *Construction Management and Economics*, 30(5), 383–398. https://doi.org/10.1080/01446193.2012.676658",
+      "karakteristik": "Pendekatan pengelolaan nilai dan biaya yang menjadikan target biaya (*Target Cost*) serta kriteria nilai pemilik sebagai pendorong desain dan inovasi produksi, bukan sekadar menaksir biaya setelah desain selesai.",
+      "fitur_utama": "Penetapan *Allowable Cost* & *Target Cost* di awal, studi validasi bersama, estimasi biaya kontinu (*continuous cost modeling*), klaster lintas disiplin (*TVD clusters*), dan pemantauan nilai–biaya secara transparan.",
+      "prn_primer": [
+        "PRN-01",
+        "PRN-02",
+        "PRN-16"
+      ],
+      "prn_sekunder": [
+        "PRN-06",
+        "PRN-07",
+        "PRN-12",
+        "PRN-15"
+      ],
+      "konteks_kecocokan": "Fase definisi proyek, perancangan, dan prakonstruksi pada proyek dengan pagu anggaran ketat dan tuntutan nilai fungsional tinggi.",
+      "aktor_kunci": "Pemilik, Estimator/QS, Perancang, Kontraktor Utama, dan Subkontraktor spesialis.",
+      "proses_kerja": "1) Tetapkan *Business Case* & *Target Cost* di bawah biaya pasar; 2) Bentuk klaster desain–biaya; 3) Kembangkan desain sambil memperbarui model biaya secara kontinu; 4) Alokasikan penghematan lintas klaster demi nilai proyek keseluruhan.",
+      "prasyarat_dan_batasan": "**Prasyarat keras:** transparansi biaya (*open-book*) dan keterlibatan kontraktor sejak fase desain. **Batasan:** sulit dijalankan penuh pada tender harga terendah konvensional setelah desain selesai 100%."
+    },
+    {
+      "id": "MTD-18",
+      "nama": "Integrated Project Delivery (IPD / IFOA)",
+      "ranah_lci_primer": "COM",
+      "ranah_lci_sekunder": [
+        "ORG"
+      ],
+      "fokus_lapangan": false,
+      "kajian_literatur": "Thomsen, C., Darrington, J., Dunne, D., & Lichtig, W. (2009). *Managing Integrated Project Delivery*. CMAA. https://lean-construction-gcs.storage.googleapis.com/wp-content/uploads/2022/08/08161051/CMAA_Managing_Integrated_Project_Delivery_1-1.pdf",
+      "karakteristik": "Sistem penyelenggaraan proyek berbasis kontrak multipihak (*Integrated Form of Agreement / IFOA*) yang menyelaraskan kepentingan komersial pemilik, perancang, dan kontraktor melalui pembagian risiko–imbalan (*shared risk/reward*) dan tata kelola bersama.",
+      "fitur_utama": "Kontrak multipihak tunggal, keterlibatan dini seluruh pihak kunci, kolam keuntungan bersama (*profit pool*), pembebasan klaim silang (*liability waivers*), dan tata kelola keputusan kolektif.",
+      "prn_primer": [
+        "PRN-01",
+        "PRN-15",
+        "PRN-16"
+      ],
+      "prn_sekunder": [
+        "PRN-02",
+        "PRN-07",
+        "PRN-12"
+      ],
+      "konteks_kecocokan": "Proyek modal besar/kompleks dengan ketidakpastian tinggi dan pemilik yang siap bermitra secara *open-book*.",
+      "aktor_kunci": "Pemilik Proyek, Perancang Utama, Kontraktor Utama, dan Subkontraktor kunci penanda tangan kontrak.",
+      "proses_kerja": "1) Seleksi mitra berbasis kualifikasi; 2) Jalankan fase validasi bersama; 3) Tanda tangani kontrak multipihak (*IFOA*) dengan *shared risk/reward*; 4) Operasikan proyek dengan sistem operasi Lean (`OPS`) dan *Big Room* (`ORG`).",
+      "prasyarat_dan_batasan": "**Prasyarat keras:** payung hukum/regulasi pengadaan yang mengizinkan kontrak multipihak & *open-book*. **Batasan:** di Indonesia (terutama proyek APBN/BUMN konvensional), kontrak IPD penuh belum lazim sehingga proyek tetap dapat menerapkan metode ranah `OPS` secara bertahap."
+    },
+    {
+      "id": "MTD-19",
+      "nama": "Off-Site Prefabrication, Modularization & DfMA",
+      "ranah_lci_primer": "OPS",
+      "ranah_lci_sekunder": [
+        "ORG"
+      ],
+      "fokus_lapangan": true,
+      "kajian_literatur": "Pasquire, C. L., & Connolly, G. E. (2002). Leaner Construction Through Off-Site Manufacturing. *Proc. IGLC 10*, Gramado. https://iglc.net/papers/Details/201 ; Pasquire, C. L., & Connolly, G. E. (2003). Design for Manufacture and Assembly. *Proc. IGLC 11*. https://www.iglc.net/Papers/Details/263",
+      "karakteristik": "Memindahkan sebagian pekerjaan konstruksi yang kompleks dari lapangan terbuka ke lingkungan pabrikasi terkendali dalam bentuk modul/komponen standar siap rakit (*DfMA*).",
+      "fitur_utama": "Standardisasi antarmuka modul, desain manufaktur–perakitan (*DfMA*), penundaan kustomisasi (*postponement*), dan perakitan cepat di lokasi.",
+      "prn_primer": [
+        "PRN-03",
+        "PRN-04",
+        "PRN-05",
+        "PRN-06",
+        "PRN-11"
+      ],
+      "prn_sekunder": [
+        "PRN-02",
+        "PRN-08",
+        "PRN-13",
+        "PRN-14"
+      ],
+      "konteks_kecocokan": "Proyek dengan elemen repetitif (modul MEP, kamar mandi pracetak, fasad unitized, struktur baja/pracetak) dan kendala lahan/tenaga kerja lapangan.",
+      "aktor_kunci": "Perancang, Fabrikator *off-site*, Kontraktor Utama, Manajer Logistik, dan Regu Pemasangan.",
+      "proses_kerja": "1) Identifikasi elemen berulang yang cocok dipabrikasi; 2) Rancang detail *DfMA* & toleransi sambungan; 3) Fabrikasi terkendali *off-site*; 4) Kirim JIT & pasang langsung di zona kerja.",
+      "prasyarat_dan_batasan": "Desain harus terkunci lebih awal sebelum fabrikasi; butuh koordinasi angkut/angkat (*crane*) dan toleransi presisi."
+    },
+    {
+      "id": "MTD-20",
+      "nama": "Multi-Skilling & Cross-Trained Field Crews",
+      "ranah_lci_primer": "OPS",
+      "ranah_lci_sekunder": [
+        "ORG"
+      ],
+      "fokus_lapangan": true,
+      "kajian_literatur": "Burleson, R. C., Haas, C. T., Tucker, R. L., & Stanley, A. (1998). Multiskilled Labor Utilization Strategies in Construction. *Journal of Construction Engineering and Management*, 124(6), 480–489. https://doi.org/10.1061/(ASCE)0733-9364(1998)124:6(480) ; Koskela, L. (1992). *CIFE Technical Report #72* (Prinsip #6). https://purl.stanford.edu/kh328xt3298",
+      "karakteristik": "Pembentukan regu lapangan berkeahlian ganda (*multiskilled*) agar kapasitas tenaga kerja mudah digeser mengikuti fluktuasi beban kerja antarpekerjaan tanpa menunggu spesialis tunggal.",
+      "fitur_utama": "Matriks keterampilan regu (*skill matrix*), pelatihan silang terstruktur, penugasan fleksibel lintas tugas berdekatan, dan pengurangan titik serah terima (*hand-off*).",
+      "prn_primer": [
+        "PRN-03",
+        "PRN-06",
+        "PRN-08",
+        "PRN-15"
+      ],
+      "prn_sekunder": [
+        "PRN-02",
+        "PRN-04",
+        "PRN-05",
+        "PRN-14"
+      ],
+      "konteks_kecocokan": "Pekerjaan lapangan dengan beban antarpekerjaan fluktuatif, proyek renovasi/menengah, atau lokasi dengan kelangkaan tenaga spesialis.",
+      "aktor_kunci": "*Site Manager*, *Superintendent*, Mandor, Subkontraktor, dan Pekerja Lapangan.",
+      "proses_kerja": "1) Petakan beban kerja & keterampilan regu saat ini; 2) Identifikasi kombinasi keahlian yang saling melengkapi; 3) Lakukan pelatihan silang & sertifikasi K3; 4) Terapkan penugasan fleksibel pada *WWP/Takt*.",
+      "prasyarat_dan_batasan": "Memerlukan investasi pelatihan, kesesuaian aturan serikat/kontrak subkontraktor, dan standar K3/mutu pada tiap keahlian tambahan."
+    },
+    {
+      "id": "MTD-21",
+      "nama": "Client Requirements Management & QFD / Lean Function Deployment (LFD)",
+      "ranah_lci_primer": "OPS",
+      "ranah_lci_sekunder": [
+        "ORG"
+      ],
+      "fokus_lapangan": true,
+      "kajian_literatur": "Huovila, P., Lakka, A., Laurikka, P., & Vainio, M. (1997). Involvement of customer requirements in building design. Dalam L. Alarcón (Ed.), *Lean Construction* (hlm. 403–416). Rotterdam: Balkema; Tyagi, A., & Chua, D. (2000). Lean Function Deployment. *Proc. IGLC 8*, Brighton. https://www.iglc.net/papers/details/126 ; IGLC 11 (2003). Client Requirement Management in Building Projects. https://www.iglc.net/papers/details/261",
+      "karakteristik": "Penerjemahan sistematis kebutuhan pelanggan internal maupun eksternal (*Conditions of Satisfaction*) menjadi spesifikasi teknis dan parameter aliran kerja lapangan agar tidak terjadi kehilangan nilai (*value loss*).",
+      "fitur_utama": "Daftar terstruktur kebutuhan pelanggan, matriks QFD/LFD (*House of Quality* yang ditautkan ke aliran proses), pelacakan perubahan kebutuhan, dan verifikasi kesesuaian hasil di tiap serah terima.",
+      "prn_primer": [
+        "PRN-01",
+        "PRN-07",
+        "PRN-11"
+      ],
+      "prn_sekunder": [
+        "PRN-02",
+        "PRN-05",
+        "PRN-16"
+      ],
+      "konteks_kecocokan": "Transisi desain ke gambar kerja (*shop drawing*), serah terima antarregu internal (*internal customer*), dan proyek dengan banyak persyaratan fungsi/pengguna akhir.",
+      "aktor_kunci": "Pemilik/Wakil Pengguna, Perancang, *Site Engineer*, *QA/QC*, dan Kepala Regu hilir.",
+      "proses_kerja": "1) Tangkap & prioritaskan kebutuhan pelanggan eksternal/internal; 2) Terjemahkan ke kriteria teknis terukur (*CoS*); 3) Kaitkan ke proses/aliran produksi; 4) Verifikasi pemenuhan nilai di tiap tahapan serah terima.",
+      "prasyarat_dan_batasan": "Akses langsung ke perwakilan pengguna/pelanggan hilir; bila terlalu birokratis bisa memperlambat kerja lapangan."
+    }
+  ],
+  "referensi": [
+    {
+      "id": "REF-001",
+      "sitasi_apa": "Ballard, G. (2000). *The Last Planner System of Production Control*. PhD Thesis, University of Birmingham. URL: https://bham-theses.eprints-hosting.org/id/eprint/4789/",
+      "doi_atau_url": "https://bham-theses.eprints-hosting.org/id/eprint/4789/",
+      "isbn": ""
+    },
+    {
+      "id": "REF-002",
+      "sitasi_apa": "Ballard, G., & Howell, G. (1998). Shielding Production: Essential Step in Production Control. *JCEM*, 124(1), 11–17. DOI: `10.1061/(ASCE)0733-9364(1998)124:1(11)`.",
+      "doi_atau_url": "",
+      "isbn": ""
+    },
+    {
+      "id": "REF-003",
+      "sitasi_apa": "Frandson, A., Berghede, K., & Tommelein, I. D. (2013). Takt Time Planning for Construction of Exterior Cladding. *Proc. IGLC-21*, Fortaleza, pp. 527–536.",
+      "doi_atau_url": "",
+      "isbn": ""
+    },
+    {
+      "id": "REF-004",
+      "sitasi_apa": "Hopp, W. J., & Spearman, M. L. (2011). *Factory Physics* (3rd ed.). Waveland Press. ISBN-13: 978-1-57766-739-1 (Waveland Press, 3rd ed.)",
+      "doi_atau_url": "",
+      "isbn": "ISBN-13: 978-1-57766-739-1"
+    },
+    {
+      "id": "REF-005",
+      "sitasi_apa": "Koskela, L. (1992). *Application of the New Production Philosophy to Construction*. CIFE Technical Report #72, Stanford University. URL: `https://purl.stanford.edu/kh328xt3298`.",
+      "doi_atau_url": "https://purl.stanford.edu/kh328xt3298",
+      "isbn": ""
+    },
+    {
+      "id": "REF-006",
+      "sitasi_apa": "Koskela, L. (1999). Management of Production in Construction: A Theoretical View. *Proc. IGLC-7*, Berkeley, pp. 241–252.",
+      "doi_atau_url": "",
+      "isbn": ""
+    },
+    {
+      "id": "REF-007",
+      "sitasi_apa": "Koskela, L. (2000). *An Exploration towards a Production Theory and Its Application to Construction*. VTT Publications 408.",
+      "doi_atau_url": "",
+      "isbn": ""
+    },
+    {
+      "id": "REF-008",
+      "sitasi_apa": "Koskela, L. (2004). Making-Do — The Eighth Category of Waste. *Proc. IGLC-12*, Helsingør. URL: `https://www.iglc.net/papers/details/312`.",
+      "doi_atau_url": "https://www.iglc.net/papers/details/312",
+      "isbn": ""
+    },
+    {
+      "id": "REF-009",
+      "sitasi_apa": "Liker, J. K. (2004). *The Toyota Way: 14 Management Principles from the World's Greatest Manufacturer*. McGraw-Hill. ISBN-13: 978-0-07-139231-0 (McGraw-Hill)",
+      "doi_atau_url": "",
+      "isbn": "ISBN-13: 978-0-07-139231-0"
+    },
+    {
+      "id": "REF-010",
+      "sitasi_apa": "Ohno, T. (1988). *Toyota Production System: Beyond Large-Scale Production*. Productivity Press. ISBN-13: 978-0-915299-14-0 (Productivity Press)",
+      "doi_atau_url": "",
+      "isbn": "ISBN-13: 978-0-915299-14-0"
+    },
+    {
+      "id": "REF-011",
+      "sitasi_apa": "Salem, O., Solomon, J., Genaidy, A., & Minkarah, I. (2006). Lean Construction: From Theory to Implementation. *JME*, 22(4), 168–175. DOI: `10.1061/(ASCE)0742-597X(2006)22:4(168)`.",
+      "doi_atau_url": "",
+      "isbn": ""
+    },
+    {
+      "id": "REF-012",
+      "sitasi_apa": "Sterman, J. D. (1989). Modeling Managerial Behavior: Misperceptions of Feedback in a Dynamic Decision Making Experiment. *Management Science*, 35(3), 321–339.",
+      "doi_atau_url": "",
+      "isbn": ""
+    },
+    {
+      "id": "REF-013",
+      "sitasi_apa": "Thomsen, C., Darrington, J., Dunne, D., & Lichtig, W. (2009). *Managing Integrated Project Delivery*. CMAA. URL: `https://lean-construction-gcs.storage.googleapis.com/wp-content/uploads/2022/08/08161051/CMAA_Managing_Integrated_Project_Delivery_1-1.pdf`.",
+      "doi_atau_url": "https://lean-construction-gcs.storage.googleapis.com/wp-content/uploads/2022/08/08161051/CMAA_Managing_Integrated_Project_Delivery_1-1.pdf",
+      "isbn": ""
+    },
+    {
+      "id": "REF-014",
+      "sitasi_apa": "Tommelein, I. D., Riley, D. R., & Howell, G. A. (1999). Parade Game: Impact of Work Flow Variability on Trade Performance. *JCEM*, 125(5), 304–310. DOI: `10.1061/(ASCE)0733-9364(1999)125:5(304)`.",
+      "doi_atau_url": "",
+      "isbn": ""
+    },
+    {
+      "id": "REF-015",
+      "sitasi_apa": "Womack, J. P., & Jones, D. T. (1996/2003). *Lean Thinking: Banish Waste and Create Wealth in Your Corporation*. Simon & Schuster / Free Press.",
+      "doi_atau_url": "",
+      "isbn": ""
+    },
+    {
+      "id": "REF-016",
+      "sitasi_apa": "Ballard, H. G. (2000). *The Last Planner System of Production Control* [Disertasi Doktor, University of Birmingham]. https://bham-theses.eprints-hosting.org/id/eprint/4789/",
+      "doi_atau_url": "https://bham-theses.eprints-hosting.org/id/eprint/4789/",
+      "isbn": ""
+    },
+    {
+      "id": "REF-017",
+      "sitasi_apa": "Ballard, G., & Tommelein, I. (2021). Current Process Benchmark for the Last Planner® System of Project Planning and Control. *Lean Construction Journal*, 53–155. https://doi.org/10.60164/47e7h7a1b",
+      "doi_atau_url": "https://doi.org/10.60164/47e7h7a1b",
+      "isbn": ""
+    },
+    {
+      "id": "REF-018",
+      "sitasi_apa": "Binninger, M., Dlouhy, J., & Haghsheno, S. (2017). Technical Takt Planning and Takt Control in Construction. *Proc. IGLC 25*, 605–612. https://doi.org/10.24928/2017/0297",
+      "doi_atau_url": "https://doi.org/10.24928/2017/0297",
+      "isbn": ""
+    },
+    {
+      "id": "REF-019",
+      "sitasi_apa": "Dlouhy, J., Binninger, M., & Haghsheno, S. (2019). Buffer Management in Takt Planning. *Proc. IGLC 27*, 429–440. https://doi.org/10.24928/2019/0226",
+      "doi_atau_url": "https://doi.org/10.24928/2019/0226",
+      "isbn": ""
+    },
+    {
+      "id": "REF-020",
+      "sitasi_apa": "Seppänen, O., Ballard, G., & Pesonen, S. (2010). The Combination of Last Planner System and Location-Based Management System. *Lean Construction Journal*, 43–54. https://doi.org/10.60164/87i4g2d4i",
+      "doi_atau_url": "https://doi.org/10.60164/87i4g2d4i",
+      "isbn": ""
+    },
+    {
+      "id": "REF-021",
+      "sitasi_apa": "Rother, M., & Shook, J. (2003). *Learning to See: Value-Stream Mapping to Create Value and Eliminate Muda* (Version 1.3). Lean Enterprise Institute",
+      "doi_atau_url": "",
+      "isbn": ""
+    },
+    {
+      "id": "REF-022",
+      "sitasi_apa": "Arefazar, Y., & Rybkowski, Z. K. (2022). Developing & Testing a Value Stream Map Simulation: Helping the Construction Industry Learn to See. *Proc. IGLC 30*. https://doi.org/10.24928/2022/0135",
+      "doi_atau_url": "https://doi.org/10.24928/2022/0135",
+      "isbn": ""
+    },
+    {
+      "id": "REF-023",
+      "sitasi_apa": "Hirano, H. (1995). *5 Pillars of the Visual Workplace: The Sourcebook for 5S Implementation*. Productivity Press",
+      "doi_atau_url": "",
+      "isbn": ""
+    },
+    {
+      "id": "REF-024",
+      "sitasi_apa": "Leino, A., Heinonen, R., & Kiurula, M. (2014). Improving safety performance through 5S program. *Proc. IGLC 22*, 1401–1412. https://www.iglc.net/papers/details/1027",
+      "doi_atau_url": "https://www.iglc.net/papers/details/1027",
+      "isbn": ""
+    },
+    {
+      "id": "REF-025",
+      "sitasi_apa": "Tezel, A., Koskela, L., Tzortzopoulos, P., Formoso, C. T., & Alves, T. (2015). Visual Management in Brazilian Construction Companies: Taxonomy and Guidelines for Implementation. *Journal of Management in Engineering*, 31(6). https://doi.org/10.1061/(ASCE)ME.1943-5479.0000354",
+      "doi_atau_url": "https://doi.org/10.1061/(ASCE)ME.1943-5479.0000354",
+      "isbn": ""
+    },
+    {
+      "id": "REF-026",
+      "sitasi_apa": "Tezel, A., Koskela, L. J., & Tzortzopoulos, P. (2013). Visual Management in Industrial Construction. *Proc. IGLC 21*, 471–480. https://www.iglc.net/papers/details/953",
+      "doi_atau_url": "https://www.iglc.net/papers/details/953",
+      "isbn": ""
+    },
+    {
+      "id": "REF-027",
+      "sitasi_apa": "Mossman, A. (2007). Lean Logistics: Helping to Create Value by Bringing People, Information, Plant, Equipment and Materials Together at the Workface. *Proc. IGLC 15*, 198–211. https://www.iglc.net/papers/details/472",
+      "doi_atau_url": "https://www.iglc.net/papers/details/472",
+      "isbn": ""
+    },
+    {
+      "id": "REF-028",
+      "sitasi_apa": "Hamzeh, F. R., Tommelein, I. D., Ballard, G., & Kaminsky, P. M. (2007). Logistics Centers to Support Project-Based Production. *Proc. IGLC 15*, 181–191. https://www.iglc.net/papers/details/470",
+      "doi_atau_url": "https://www.iglc.net/papers/details/470",
+      "isbn": ""
+    },
+    {
+      "id": "REF-029",
+      "sitasi_apa": "Tommelein, I. D., & Li, A. E. Y. (1999). Just-in-Time Concrete Delivery. *Proc. IGLC 7*, 97–108. https://www.iglc.net/papers/details/86",
+      "doi_atau_url": "https://www.iglc.net/papers/details/86",
+      "isbn": ""
+    },
+    {
+      "id": "REF-030",
+      "sitasi_apa": "Vrijhoef, R., & Koskela, L. (2000). The Four Roles of Supply Chain Management in Construction. *European Journal of Purchasing & Supply Management*, 6(3–4), 169–178. https://doi.org/10.1016/S0969-7012(00)00013-7",
+      "doi_atau_url": "https://doi.org/10.1016/S0969-7012(00)00013-7",
+      "isbn": ""
+    },
+    {
+      "id": "REF-031",
+      "sitasi_apa": "Arbulu, R., Ballard, G., & Harper, N. (2003). Kanban in Construction. *Proc. IGLC 11*, Virginia Tech, Blacksburg, VA. https://www.iglc.net/papers/Details/225",
+      "doi_atau_url": "https://www.iglc.net/papers/Details/225",
+      "isbn": ""
+    },
+    {
+      "id": "REF-032",
+      "sitasi_apa": "Tommelein, I. D. (2008). ‘Poka Yoke’ or Quality by Mistake Proofing Design and Construction Systems. *Proc. IGLC 16*, 195–205. https://www.iglc.net/papers/details/614",
+      "doi_atau_url": "https://www.iglc.net/papers/details/614",
+      "isbn": ""
+    },
+    {
+      "id": "REF-033",
+      "sitasi_apa": "Tommelein, I. D. (2019). Principles of Mistakeproofing and Inventive Problem Solving (TRIZ). *Proc. IGLC 27*. https://www.iglc.net/papers/details/1710",
+      "doi_atau_url": "https://www.iglc.net/papers/details/1710",
+      "isbn": ""
+    },
+    {
+      "id": "REF-034",
+      "sitasi_apa": "Ballard, G., & Howell, G. (1997). Implementing Lean Construction: Improving Downstream Performance. Dalam L. Alarcón (Ed.), *Lean Construction*. Balkema",
+      "doi_atau_url": "",
+      "isbn": ""
+    },
+    {
+      "id": "REF-035",
+      "sitasi_apa": "IGLC (2015). First Run Studies and Standard Work in Construction. *Proc. IGLC 23*. https://iglc.net/Papers/Details/1231/pdf",
+      "doi_atau_url": "https://iglc.net/Papers/Details/1231/pdf",
+      "isbn": ""
+    },
+    {
+      "id": "REF-036",
+      "sitasi_apa": "Liker, J. K. (2004). *The Toyota Way*. McGraw-Hill. ISBN-13: 978-0-07-139231-0 (McGraw-Hill)",
+      "doi_atau_url": "",
+      "isbn": "ISBN-13: 978-0-07-139231-0"
+    },
+    {
+      "id": "REF-037",
+      "sitasi_apa": "Tsao, C. C. Y., Tommelein, I. D., Swanlund, E. S., & Howell, G. A. (2004). Work Structuring to Achieve Integrated Product–Process Design. *Journal of Construction Engineering and Management*, 130(6), 780–789. https://doi.org/10.1061/(ASCE)0733-9364(2004)130:6(780)",
+      "doi_atau_url": "https://doi.org/10.1061/(ASCE)0733-9364(2004)130:6(780",
+      "isbn": ""
+    },
+    {
+      "id": "REF-038",
+      "sitasi_apa": "Parrish, K., Tommelein, I. D., & Ballard, G. (2009). Use of A3 Reports to Focus Design and Construction Conversations. *Proc. Construction Research Congress 2009*, 360–369. https://doi.org/10.1061/41020(339)37",
+      "doi_atau_url": "https://doi.org/10.1061/41020(339)37",
+      "isbn": ""
+    },
+    {
+      "id": "REF-039",
+      "sitasi_apa": "Sacks, R., Koskela, L., Dave, B. A., & Owen, R. (2010). Interaction of Lean and Building Information Modeling in Construction. *Journal of Construction Engineering and Management*, 136(9), 968–980. https://doi.org/10.1061/(ASCE)CO.1943-7862.0000203",
+      "doi_atau_url": "https://doi.org/10.1061/(ASCE)CO.1943-7862.0000203",
+      "isbn": ""
+    },
+    {
+      "id": "REF-040",
+      "sitasi_apa": "Arroyo, P., Tommelein, I. D., & Ballard, G. (2012). Deciding a Sustainable Alternative by Choosing by Advantages in the AEC Industry. *Proc. IGLC 20*. https://iglc.net/Papers/Details/748",
+      "doi_atau_url": "https://iglc.net/Papers/Details/748",
+      "isbn": ""
+    },
+    {
+      "id": "REF-041",
+      "sitasi_apa": "Arroyo, P., Tommelein, I. D., & Ballard, G. (2014). Comparing Weighting Rating and Calculating vs. Choosing by Advantages to Make Design Choices. *Proc. IGLC 22*, 401–412. https://www.iglc.net/Papers/Details/992",
+      "doi_atau_url": "https://www.iglc.net/Papers/Details/992",
+      "isbn": ""
+    },
+    {
+      "id": "REF-042",
+      "sitasi_apa": "Parrish, K., Wong, J.-M., Tommelein, I. D., & Stojadinovic, B. (2008). Set-Based Design: Case Study on Innovative Hospital Design. *Proc. IGLC 16*, 413–424. https://www.iglc.net/papers/details/597",
+      "doi_atau_url": "https://www.iglc.net/papers/details/597",
+      "isbn": ""
+    },
+    {
+      "id": "REF-043",
+      "sitasi_apa": "Lean Construction Institute (LCI). *Effective Big Room*. https://leanconstruction.org/about/lean-tenets/",
+      "doi_atau_url": "https://leanconstruction.org/about/lean-tenets/",
+      "isbn": ""
+    },
+    {
+      "id": "REF-044",
+      "sitasi_apa": "Zimina, D., Ballard, G., & Pasquire, C. (2012). Target value design: using collaboration and a lean approach to reduce construction cost. *Construction Management and Economics*, 30(5), 383–398. https://doi.org/10.1080/01446193.2012.676658",
+      "doi_atau_url": "https://doi.org/10.1080/01446193.2012.676658",
+      "isbn": ""
+    },
+    {
+      "id": "REF-045",
+      "sitasi_apa": "Pasquire, C. L., & Connolly, G. E. (2002). Leaner Construction Through Off-Site Manufacturing. *Proc. IGLC 10*, Gramado. https://iglc.net/papers/Details/201",
+      "doi_atau_url": "https://iglc.net/papers/Details/201",
+      "isbn": ""
+    },
+    {
+      "id": "REF-046",
+      "sitasi_apa": "Pasquire, C. L., & Connolly, G. E. (2003). Design for Manufacture and Assembly. *Proc. IGLC 11*. https://www.iglc.net/Papers/Details/263",
+      "doi_atau_url": "https://www.iglc.net/Papers/Details/263",
+      "isbn": ""
+    },
+    {
+      "id": "REF-047",
+      "sitasi_apa": "Burleson, R. C., Haas, C. T., Tucker, R. L., & Stanley, A. (1998). Multiskilled Labor Utilization Strategies in Construction. *Journal of Construction Engineering and Management*, 124(6), 480–489. https://doi.org/10.1061/(ASCE)0733-9364(1998)124:6(480)",
+      "doi_atau_url": "https://doi.org/10.1061/(ASCE)0733-9364(1998)124:6(480",
+      "isbn": ""
+    },
+    {
+      "id": "REF-048",
+      "sitasi_apa": "Koskela, L. (1992). *CIFE Technical Report #72* (Prinsip #6). https://purl.stanford.edu/kh328xt3298",
+      "doi_atau_url": "https://purl.stanford.edu/kh328xt3298",
+      "isbn": ""
+    },
+    {
+      "id": "REF-049",
+      "sitasi_apa": "Huovila, P., Lakka, A., Laurikka, P., & Vainio, M. (1997). Involvement of customer requirements in building design. Dalam L. Alarcón (Ed.), *Lean Construction* (hlm. 403–416). Rotterdam: Balkema",
+      "doi_atau_url": "",
+      "isbn": ""
+    },
+    {
+      "id": "REF-050",
+      "sitasi_apa": "Tyagi, A., & Chua, D. (2000). Lean Function Deployment. *Proc. IGLC 8*, Brighton. https://www.iglc.net/papers/details/126",
+      "doi_atau_url": "https://www.iglc.net/papers/details/126",
+      "isbn": ""
+    },
+    {
+      "id": "REF-051",
+      "sitasi_apa": "IGLC 11 (2003). Client Requirement Management in Building Projects. https://www.iglc.net/papers/details/261",
+      "doi_atau_url": "https://www.iglc.net/papers/details/261",
+      "isbn": ""
+    },
+    {
+      "id": "REF-052",
+      "sitasi_apa": "Tsao, C. C. Y., Tommelein, I. D., Swanlund, E., & Howell, G. (2000). Case study for work structuring: Installation of metal door frames. In *Proceedings of the 8th Annual Conference of the International Group for Lean Construction (IGLC 8)* (pp. 1–14). Brighton, UK.",
+      "doi_atau_url": "",
+      "isbn": ""
+    },
+    {
+      "id": "REF-053",
+      "sitasi_apa": "Rybkowski, Z. K., & Ballard, G. (2008). Using the “Five Whys” as a Decision-Making Framework for Evidence-Based Design. In P. Tzortzopoulos & M. Kagioglou (Eds.), *Proceedings of the 16th Annual Conference of the International Group for Lean Construction (IGLC 16)* (pp. 391–402). Manchester, UK.",
+      "doi_atau_url": "https://www.iglc.net/papers/details/605",
+      "isbn": ""
+    },
+    {
+      "id": "REF-054",
+      "sitasi_apa": "Leino, A., & Helfenstein, S. (2012). Use of Five Whys in Preventing Construction Incident Recurrence. In I. D. Tommelein & C. L. Pasquire (Eds.), *Proceedings of the 20th Annual Conference of the International Group for Lean Construction (IGLC 20)*. San Diego, CA, USA.",
+      "doi_atau_url": "https://iglc.net/Papers/Details/799",
+      "isbn": ""
+    }
+  ],
+  "uji_telusur_skenario": [
+    {
+      "title": "Skenario 1 — Gedung Bertingkat: Making-Do & Jadwal Mingguan Meleset",
+      "gjls": [
+        "GJL-01",
+        "GJL-02"
+      ],
+      "vrks": [
+        "VRK-01a",
+        "VRK-02a",
+        "VRK-02b"
+      ],
+      "akrs": [
+        "AKR-01",
+        "AKR-03",
+        "AKR-15"
+      ],
+      "bobot_prinsip_aktif": {
+        "PRN-02": 2,
+        "PRN-07": 2,
+        "PRN-09": 1,
+        "PRN-10": 5,
+        "PRN-12": 2,
+        "PRN-15": 2
+      },
+      "prn_primer": [
+        "PRN-02",
+        "PRN-10",
+        "PRN-12",
+        "PRN-15"
+      ],
+      "prn_pendukung": [
+        "PRN-07",
+        "PRN-09"
+      ],
+      "escalations": [],
+      "ops_top": [
+        {
+          "mtd_id": "MTD-01",
+          "nama": "Last Planner System (LPS)",
+          "ranah": "OPS",
+          "skor_mentah": 24,
+          "skor_persen": 85.7,
+          "primary_hits_count": 4,
+          "primary_hits": [
+            "PRN-09",
+            "PRN-10",
+            "PRN-12",
+            "PRN-15"
+          ],
+          "secondary_hits": [
+            "PRN-02",
+            "PRN-07"
+          ]
+        },
+        {
+          "mtd_id": "MTD-06",
+          "nama": "Visual Management (VM)",
+          "ranah": "OPS",
+          "skor_mentah": 17,
+          "skor_persen": 60.7,
+          "primary_hits_count": 2,
+          "primary_hits": [
+            "PRN-07",
+            "PRN-15"
+          ],
+          "secondary_hits": [
+            "PRN-02",
+            "PRN-10",
+            "PRN-12"
+          ]
+        },
+        {
+          "mtd_id": "MTD-13",
+          "nama": "Lean–BIM Production Control & Visual Coordination",
+          "ranah": "OPS",
+          "skor_mentah": 16,
+          "skor_persen": 57.1,
+          "primary_hits_count": 2,
+          "primary_hits": [
+            "PRN-07",
+            "PRN-10"
+          ],
+          "secondary_hits": [
+            "PRN-02"
+          ]
+        },
+        {
+          "mtd_id": "MTD-12",
+          "nama": "A3 Problem Solving & Structured Kaizen",
+          "ranah": "OPS",
+          "skor_mentah": 14,
+          "skor_persen": 50.0,
+          "primary_hits_count": 3,
+          "primary_hits": [
+            "PRN-07",
+            "PRN-12",
+            "PRN-15"
+          ],
+          "secondary_hits": [
+            "PRN-02"
+          ]
+        },
+        {
+          "mtd_id": "MTD-05",
+          "nama": "5S Workplace Organization",
+          "ranah": "OPS",
+          "skor_mentah": 12,
+          "skor_persen": 42.9,
+          "primary_hits_count": 2,
+          "primary_hits": [
+            "PRN-02",
+            "PRN-07"
+          ],
+          "secondary_hits": [
+            "PRN-12",
+            "PRN-15"
+          ]
+        }
+      ],
+      "non_ops_top": [
+        {
+          "mtd_id": "MTD-16",
+          "nama": "Big Room (Obeya) Colocation",
+          "ranah": "ORG",
+          "skor_mentah": 17,
+          "skor_persen": 60.7,
+          "primary_hits_count": 2,
+          "primary_hits": [
+            "PRN-07",
+            "PRN-15"
+          ],
+          "secondary_hits": [
+            "PRN-02",
+            "PRN-10",
+            "PRN-12"
+          ]
+        },
+        {
+          "mtd_id": "MTD-14",
+          "nama": "Choosing by Advantages (CBA)",
+          "ranah": "ORG",
+          "skor_mentah": 12,
+          "skor_persen": 42.9,
+          "primary_hits_count": 2,
+          "primary_hits": [
+            "PRN-07",
+            "PRN-15"
+          ],
+          "secondary_hits": [
+            "PRN-02",
+            "PRN-12"
+          ]
+        },
+        {
+          "mtd_id": "MTD-17",
+          "nama": "Target Value Design / Delivery (TVD)",
+          "ranah": "COM",
+          "skor_mentah": 10,
+          "skor_persen": 35.7,
+          "primary_hits_count": 1,
+          "primary_hits": [
+            "PRN-02"
+          ],
+          "secondary_hits": [
+            "PRN-07",
+            "PRN-12",
+            "PRN-15"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Skenario 2 — Rusun / Pekerjaan Repetitif: Trade Stacking & WIP Menumpuk",
+      "gjls": [
+        "GJL-03",
+        "GJL-04"
+      ],
+      "vrks": [
+        "VRK-03a",
+        "VRK-03b",
+        "VRK-04a"
+      ],
+      "akrs": [
+        "AKR-04",
+        "AKR-05",
+        "AKR-06"
+      ],
+      "bobot_prinsip_aktif": {
+        "PRN-03": 2,
+        "PRN-04": 1,
+        "PRN-05": 2,
+        "PRN-07": 1,
+        "PRN-08": 5,
+        "PRN-09": 3,
+        "PRN-13": 1
+      },
+      "prn_primer": [
+        "PRN-03",
+        "PRN-05",
+        "PRN-08",
+        "PRN-09"
+      ],
+      "prn_pendukung": [
+        "PRN-04",
+        "PRN-07",
+        "PRN-13"
+      ],
+      "escalations": [],
+      "ops_top": [
+        {
+          "mtd_id": "MTD-02",
+          "nama": "Takt Planning and Takt Control (TPTC)",
+          "ranah": "OPS",
+          "skor_mentah": 23,
+          "skor_persen": 76.7,
+          "primary_hits_count": 4,
+          "primary_hits": [
+            "PRN-03",
+            "PRN-04",
+            "PRN-08",
+            "PRN-09"
+          ],
+          "secondary_hits": [
+            "PRN-07"
+          ]
+        },
+        {
+          "mtd_id": "MTD-07",
+          "nama": "Lean Logistics & Just-in-Time (JIT) Delivery",
+          "ranah": "OPS",
+          "skor_mentah": 22,
+          "skor_persen": 73.3,
+          "primary_hits_count": 3,
+          "primary_hits": [
+            "PRN-04",
+            "PRN-08",
+            "PRN-09"
+          ],
+          "secondary_hits": [
+            "PRN-03",
+            "PRN-05"
+          ]
+        },
+        {
+          "mtd_id": "MTD-11",
+          "nama": "Work Structuring (Integrated Product–Process Design)",
+          "ranah": "OPS",
+          "skor_mentah": 19,
+          "skor_persen": 63.3,
+          "primary_hits_count": 3,
+          "primary_hits": [
+            "PRN-05",
+            "PRN-08",
+            "PRN-13"
+          ],
+          "secondary_hits": [
+            "PRN-03",
+            "PRN-04"
+          ]
+        },
+        {
+          "mtd_id": "MTD-03",
+          "nama": "Location-Based Management System (LBMS)",
+          "ranah": "OPS",
+          "skor_mentah": 17,
+          "skor_persen": 56.7,
+          "primary_hits_count": 3,
+          "primary_hits": [
+            "PRN-03",
+            "PRN-07",
+            "PRN-08"
+          ],
+          "secondary_hits": [
+            "PRN-04"
+          ]
+        },
+        {
+          "mtd_id": "MTD-04",
+          "nama": "Value Stream Mapping (VSM)",
+          "ranah": "OPS",
+          "skor_mentah": 17,
+          "skor_persen": 56.7,
+          "primary_hits_count": 3,
+          "primary_hits": [
+            "PRN-04",
+            "PRN-07",
+            "PRN-08"
+          ],
+          "secondary_hits": [
+            "PRN-05",
+            "PRN-13"
+          ]
+        }
+      ],
+      "non_ops_top": [
+        {
+          "mtd_id": "MTD-16",
+          "nama": "Big Room (Obeya) Colocation",
+          "ranah": "ORG",
+          "skor_mentah": 9,
+          "skor_persen": 30.0,
+          "primary_hits_count": 2,
+          "primary_hits": [
+            "PRN-04",
+            "PRN-07"
+          ],
+          "secondary_hits": [
+            "PRN-08"
+          ]
+        },
+        {
+          "mtd_id": "MTD-14",
+          "nama": "Choosing by Advantages (CBA)",
+          "ranah": "ORG",
+          "skor_mentah": 2,
+          "skor_persen": 6.7,
+          "primary_hits_count": 1,
+          "primary_hits": [
+            "PRN-07"
+          ],
+          "secondary_hits": []
+        },
+        {
+          "mtd_id": "MTD-15",
+          "nama": "Set-Based Design (SBD)",
+          "ranah": "ORG",
+          "skor_mentah": 2,
+          "skor_persen": 6.7,
+          "primary_hits_count": 0,
+          "primary_hits": [],
+          "secondary_hits": [
+            "PRN-03"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Skenario 3 — Logistik Proyek Padat: Material Menumpuk, Pasokan Terputus, & Eskalasi Pengadaan",
+      "gjls": [
+        "GJL-07",
+        "GJL-08"
+      ],
+      "vrks": [
+        "VRK-07a",
+        "VRK-07b",
+        "VRK-08a"
+      ],
+      "akrs": [
+        "AKR-10",
+        "AKR-11",
+        "AKR-12",
+        "AKR-20"
+      ],
+      "bobot_prinsip_aktif": {
+        "PRN-01": 2,
+        "PRN-02": 5,
+        "PRN-03": 2,
+        "PRN-05": 2,
+        "PRN-07": 3,
+        "PRN-08": 1,
+        "PRN-09": 3,
+        "PRN-14": 1,
+        "PRN-16": 2
+      },
+      "prn_primer": [
+        "PRN-01",
+        "PRN-02",
+        "PRN-05",
+        "PRN-07",
+        "PRN-09",
+        "PRN-16"
+      ],
+      "prn_pendukung": [
+        "PRN-03",
+        "PRN-08",
+        "PRN-14"
+      ],
+      "escalations": [
+        {
+          "akr_id": "AKR-20",
+          "ranah_lci": "COM"
+        }
+      ],
+      "ops_top": [
+        {
+          "mtd_id": "MTD-04",
+          "nama": "Value Stream Mapping (VSM)",
+          "ranah": "OPS",
+          "skor_mentah": 26,
+          "skor_persen": 61.9,
+          "primary_hits_count": 4,
+          "primary_hits": [
+            "PRN-01",
+            "PRN-02",
+            "PRN-07",
+            "PRN-08"
+          ],
+          "secondary_hits": [
+            "PRN-05",
+            "PRN-16"
+          ]
+        },
+        {
+          "mtd_id": "MTD-07",
+          "nama": "Lean Logistics & Just-in-Time (JIT) Delivery",
+          "ranah": "OPS",
+          "skor_mentah": 26,
+          "skor_persen": 61.9,
+          "primary_hits_count": 4,
+          "primary_hits": [
+            "PRN-02",
+            "PRN-08",
+            "PRN-09",
+            "PRN-16"
+          ],
+          "secondary_hits": [
+            "PRN-03",
+            "PRN-05"
+          ]
+        },
+        {
+          "mtd_id": "MTD-08",
+          "nama": "Kanban Material Pull System",
+          "ranah": "OPS",
+          "skor_mentah": 26,
+          "skor_persen": 61.9,
+          "primary_hits_count": 3,
+          "primary_hits": [
+            "PRN-02",
+            "PRN-07",
+            "PRN-09"
+          ],
+          "secondary_hits": [
+            "PRN-03",
+            "PRN-05"
+          ]
+        },
+        {
+          "mtd_id": "MTD-05",
+          "nama": "5S Workplace Organization",
+          "ranah": "OPS",
+          "skor_mentah": 22,
+          "skor_persen": 52.4,
+          "primary_hits_count": 4,
+          "primary_hits": [
+            "PRN-02",
+            "PRN-05",
+            "PRN-07",
+            "PRN-14"
+          ],
+          "secondary_hits": []
+        },
+        {
+          "mtd_id": "MTD-02",
+          "nama": "Takt Planning and Takt Control (TPTC)",
+          "ranah": "OPS",
+          "skor_mentah": 21,
+          "skor_persen": 50.0,
+          "primary_hits_count": 3,
+          "primary_hits": [
+            "PRN-03",
+            "PRN-08",
+            "PRN-09"
+          ],
+          "secondary_hits": [
+            "PRN-02",
+            "PRN-07",
+            "PRN-14"
+          ]
+        }
+      ],
+      "non_ops_top": [
+        {
+          "mtd_id": "MTD-17",
+          "nama": "Target Value Design / Delivery (TVD)",
+          "ranah": "COM",
+          "skor_mentah": 21,
+          "skor_persen": 50.0,
+          "primary_hits_count": 3,
+          "primary_hits": [
+            "PRN-01",
+            "PRN-02",
+            "PRN-16"
+          ],
+          "secondary_hits": [
+            "PRN-07"
+          ]
+        },
+        {
+          "mtd_id": "MTD-14",
+          "nama": "Choosing by Advantages (CBA)",
+          "ranah": "ORG",
+          "skor_mentah": 19,
+          "skor_persen": 45.2,
+          "primary_hits_count": 3,
+          "primary_hits": [
+            "PRN-01",
+            "PRN-07",
+            "PRN-16"
+          ],
+          "secondary_hits": [
+            "PRN-02"
+          ]
+        },
+        {
+          "mtd_id": "MTD-16",
+          "nama": "Big Room (Obeya) Colocation",
+          "ranah": "ORG",
+          "skor_mentah": 16,
+          "skor_persen": 38.1,
+          "primary_hits_count": 2,
+          "primary_hits": [
+            "PRN-07",
+            "PRN-16"
+          ],
+          "secondary_hits": [
+            "PRN-02",
+            "PRN-08"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Skenario 4 — Proyek MEP Kompleks: Cacat Mutu di Inspeksi Akhir, Variasi Regu, & Eskalasi Budaya",
+      "gjls": [
+        "GJL-10",
+        "GJL-12"
+      ],
+      "vrks": [
+        "VRK-10a",
+        "VRK-10b",
+        "VRK-12a"
+      ],
+      "akrs": [
+        "AKR-13",
+        "AKR-14",
+        "AKR-18"
+      ],
+      "bobot_prinsip_aktif": {
+        "PRN-01": 3,
+        "PRN-03": 2,
+        "PRN-11": 2,
+        "PRN-12": 2,
+        "PRN-14": 2,
+        "PRN-15": 2
+      },
+      "prn_primer": [
+        "PRN-01",
+        "PRN-11",
+        "PRN-14",
+        "PRN-15"
+      ],
+      "prn_pendukung": [
+        "PRN-03",
+        "PRN-12"
+      ],
+      "escalations": [
+        {
+          "akr_id": "AKR-18",
+          "ranah_lci": "ORG"
+        }
+      ],
+      "ops_top": [
+        {
+          "mtd_id": "MTD-10",
+          "nama": "First Run Studies (FRS) & Standardized Work",
+          "ranah": "OPS",
+          "skor_mentah": 18,
+          "skor_persen": 69.2,
+          "primary_hits_count": 4,
+          "primary_hits": [
+            "PRN-03",
+            "PRN-11",
+            "PRN-12",
+            "PRN-14"
+          ],
+          "secondary_hits": [
+            "PRN-15"
+          ]
+        },
+        {
+          "mtd_id": "MTD-12",
+          "nama": "A3 Problem Solving & Structured Kaizen",
+          "ranah": "OPS",
+          "skor_mentah": 15,
+          "skor_persen": 57.7,
+          "primary_hits_count": 2,
+          "primary_hits": [
+            "PRN-12",
+            "PRN-15"
+          ],
+          "secondary_hits": [
+            "PRN-01",
+            "PRN-11",
+            "PRN-14"
+          ]
+        },
+        {
+          "mtd_id": "MTD-01",
+          "nama": "Last Planner System (LPS)",
+          "ranah": "OPS",
+          "skor_mentah": 12,
+          "skor_persen": 46.2,
+          "primary_hits_count": 3,
+          "primary_hits": [
+            "PRN-03",
+            "PRN-12",
+            "PRN-15"
+          ],
+          "secondary_hits": []
+        },
+        {
+          "mtd_id": "MTD-06",
+          "nama": "Visual Management (VM)",
+          "ranah": "OPS",
+          "skor_mentah": 12,
+          "skor_persen": 46.2,
+          "primary_hits_count": 2,
+          "primary_hits": [
+            "PRN-14",
+            "PRN-15"
+          ],
+          "secondary_hits": [
+            "PRN-11",
+            "PRN-12"
+          ]
+        },
+        {
+          "mtd_id": "MTD-13",
+          "nama": "Lean–BIM Production Control & Visual Coordination",
+          "ranah": "OPS",
+          "skor_mentah": 11,
+          "skor_persen": 42.3,
+          "primary_hits_count": 2,
+          "primary_hits": [
+            "PRN-03",
+            "PRN-11"
+          ],
+          "secondary_hits": [
+            "PRN-01"
+          ]
+        }
+      ],
+      "non_ops_top": [
+        {
+          "mtd_id": "MTD-14",
+          "nama": "Choosing by Advantages (CBA)",
+          "ranah": "ORG",
+          "skor_mentah": 12,
+          "skor_persen": 46.2,
+          "primary_hits_count": 2,
+          "primary_hits": [
+            "PRN-01",
+            "PRN-15"
+          ],
+          "secondary_hits": [
+            "PRN-12"
+          ]
+        },
+        {
+          "mtd_id": "MTD-18",
+          "nama": "Integrated Project Delivery (IPD / IFOA)",
+          "ranah": "COM",
+          "skor_mentah": 12,
+          "skor_persen": 46.2,
+          "primary_hits_count": 2,
+          "primary_hits": [
+            "PRN-01",
+            "PRN-15"
+          ],
+          "secondary_hits": [
+            "PRN-12"
+          ]
+        },
+        {
+          "mtd_id": "MTD-15",
+          "nama": "Set-Based Design (SBD)",
+          "ranah": "ORG",
+          "skor_mentah": 10,
+          "skor_persen": 38.5,
+          "primary_hits_count": 1,
+          "primary_hits": [
+            "PRN-01"
+          ],
+          "secondary_hits": [
+            "PRN-03",
+            "PRN-11"
+          ]
+        }
+      ]
+    }
+  ],
+  "five_whys_methodology_refs": [
+    "REF-009",
+    "REF-010",
+    "REF-052",
+    "REF-053",
+    "REF-054"
+  ]
+}

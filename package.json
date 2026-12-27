@@ -1,0 +1,16 @@
+{
+  "name": "lc-method-selector",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Sistem Pendukung Keputusan Pemilihan Metode Konstruksi Ramping Berbasis Akar Masalah, Filosofi, dan Prinsip",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "test": "node --test tests/*.test.js"
+  },
+  "devDependencies": {
+    "vite": "^6.2.0"
+  }
+}
