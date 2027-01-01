@@ -87,3 +87,54 @@ test('404 analysis and visit reads fall back to zero', async () => {
     globalThis.fetch = previousFetch;
   }
 });
+
+test('usage stats failures never throw and never transmit user input data', async () => {
+  const previousWindow = globalThis.window;
+  const previousDocument = globalThis.document;
+  const previousSessionStorage = globalThis.sessionStorage;
+  const previousFetch = globalThis.fetch;
+
+  const store = new Map();
+  globalThis.window = {};
+  globalThis.document = {};
+  globalThis.sessionStorage = {
+    getItem: (key) => store.get(key) ?? null,
+    setItem: (key, value) => store.set(key, String(value))
+  };
+
+  const calls = [];
+  globalThis.fetch = async (url, init) => {
+    calls.push({ url: String(url), init });
+    throw new Error('Network unreachable');
+  };
+
+  try {
+    const loaded = await loadUsageStats();
+    assert.deepEqual(loaded, { visits: null, analyses: null });
+
+    const secretInput = {
+      selectedGjlIds: ['GJL-01'],
+      confirmedAkrIds: ['AKR-01'],
+      vrkAnswers: { 'VRK-01a': 'Ya' },
+      fiveWhys: [{ step: 1, question: 'Mengapa?', answer: 'RAHASIA-PROYEK-XYZ-123' }]
+    };
+    const inc = await incrementAnalysisCountOnce(secretInput);
+    assert.equal(inc, null);
+
+    assert.ok(calls.length >= 3);
+    for (const c of calls) {
+      assert.match(c.url, new RegExp(`^https://abacus\\.jasoncameron\\.dev/(get|hit)/${NAMESPACE}/(visits|analyses)$`));
+      assert.equal(c.url.includes('RAHASIA'), false);
+      assert.equal(c.url.includes('GJL-01'), false);
+      assert.equal(c.init.method, 'GET');
+      assert.equal(c.init.body, undefined);
+      assert.equal(c.init.credentials, 'omit');
+      assert.equal(c.init.referrerPolicy, 'no-referrer');
+    }
+  } finally {
+    globalThis.window = previousWindow;
+    globalThis.document = previousDocument;
+    globalThis.sessionStorage = previousSessionStorage;
+    globalThis.fetch = previousFetch;
+  }
+});

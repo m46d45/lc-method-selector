@@ -1,10 +1,20 @@
 import { defineConfig } from 'vite';
 import aiAssistHandler from './api/ai-assist.js';
 
+const MAX_LOCAL_BODY_BYTES = 64 * 1024;
+
 function attachAiAssistMiddleware(server) {
   server.middlewares.use('/api/ai-assist', async (req, res) => {
     const chunks = [];
+    let totalBytes = 0;
     for await (const chunk of req) {
+      totalBytes += chunk.length;
+      if (totalBytes > MAX_LOCAL_BODY_BYTES) {
+        res.statusCode = 413;
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.end(JSON.stringify({ ok: false, code: 'payload_too_large', message: 'Ukuran payload melebihi batas.' }));
+        return;
+      }
       chunks.push(chunk);
     }
     const rawBody = Buffer.concat(chunks).toString('utf8');

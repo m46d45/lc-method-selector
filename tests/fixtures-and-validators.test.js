@@ -288,3 +288,201 @@ test('Serverless /api/ai-assist gracefully returns ai_unavailable when GEMINI_AP
     if (prevKey !== undefined) process.env.GEMINI_API_KEY = prevKey;
   }
 });
+
+test('Serverless /api/ai-assist sends key in header, handles timeout/upstream error, and grounds explain_result on server KB', async () => {
+  const prevKey = process.env.GEMINI_API_KEY;
+  const prevFetch = globalThis.fetch;
+  process.env.GEMINI_API_KEY = 'dummy-test-key-never-logged';
+  resetRateLimitStore();
+
+  function makeMockRes() {
+    return {
+      headers: {},
+      statusCode: 200,
+      body: null,
+      setHeader(k, v) {
+        this.headers[k] = v;
+        return this;
+      },
+      status(code) {
+        this.statusCode = code;
+        return this;
+      },
+      json(payload) {
+        this.body = payload;
+        return this;
+      }
+    };
+  }
+
+  try {
+    // 1. Verify API key is sent in x-goog-api-key header, NOT URL query string
+    let capturedUrl = '';
+    let capturedHeaders = {};
+    globalThis.fetch = async (url, init) => {
+      capturedUrl = String(url);
+      capturedHeaders = init?.headers || {};
+      return new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  {
+                    text: JSON.stringify({
+                      candidates: [
+                        {
+                          gjl_id: 'GJL-01',
+                          confidence: 'tinggi',
+                          alasan_singkat: 'Pekerjaan dimulai tanpa kesiapan prasyarat.'
+                        }
+                      ],
+                      klarifikasi_tambahan: ''
+                    })
+                  }
+                ]
+              }
+            }
+          ]
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    };
+
+    const okRes = makeMockRes();
+    await aiAssistHandler(
+      {
+        method: 'POST',
+        headers: { 'x-forwarded-for': '10.0.0.10' },
+        body: {
+          action: 'intake_symptom',
+          payload: { text: 'Pekerjaan sering dipaksa mulai walau gambar dan material belum lengkap.' }
+        }
+      },
+      okRes
+    );
+    assert.equal(okRes.statusCode, 200);
+    assert.equal(okRes.body.ok, true);
+    assert.equal(capturedUrl.includes('?key='), false, 'API key must never appear in query string');
+    assert.equal(capturedHeaders['x-goog-api-key'], 'dummy-test-key-never-logged');
+
+    // 2. Timeout (AbortError) returns friendly ai_timeout fallback
+    globalThis.fetch = async () => {
+      const err = new Error('The operation was aborted');
+      err.name = 'AbortError';
+      throw err;
+    };
+    const timeoutRes = makeMockRes();
+    await aiAssistHandler(
+      {
+        method: 'POST',
+        headers: { 'x-forwarded-for': '10.0.0.11' },
+        body: {
+          action: 'intake_symptom',
+          payload: { text: 'Jadwal mingguan sering meleset.' }
+        }
+      },
+      timeoutRes
+    );
+    assert.equal(timeoutRes.statusCode, 200);
+    assert.equal(timeoutRes.body.ok, false);
+    assert.equal(timeoutRes.body.code, 'ai_timeout');
+    assert.equal(timeoutRes.body.fallback, true);
+    assert.match(timeoutRes.body.message, /batas waktu/i);
+
+    // 3. Upstream HTTP 500 returns graceful ai_unavailable fallback
+    globalThis.fetch = async () => new Response('Server Error', { status: 500 });
+    const errRes = makeMockRes();
+    await aiAssistHandler(
+      {
+        method: 'POST',
+        headers: { 'x-forwarded-for': '10.0.0.12' },
+        body: {
+          action: 'intake_symptom',
+          payload: { text: 'Material menumpuk di lapangan.' }
+        }
+      },
+      errRes
+    );
+    assert.equal(errRes.statusCode, 200);
+    assert.equal(errRes.body.ok, false);
+    assert.equal(errRes.body.code, 'ai_unavailable');
+    assert.equal(errRes.body.fallback, true);
+
+    // 4. explain_result rejects forged AKR codes that do not exist in server KB
+    const fakeAkrRes = makeMockRes();
+    await aiAssistHandler(
+      {
+        method: 'POST',
+        headers: { 'x-forwarded-for': '10.0.0.13' },
+        body: {
+          action: 'explain_result',
+          payload: {
+            deterministic_result: {
+              selected_gjl_ids: ['GJL-01'],
+              confirmed_akrs: [{ id: 'AKR-99', deskripsi_id: 'Palsu' }],
+              ops_top: [{ mtd_id: 'MTD-99', nama: 'Metode Palsu' }]
+            }
+          }
+        }
+      },
+      fakeAkrRes
+    );
+    assert.equal(fakeAkrRes.statusCode, 400);
+    assert.equal(fakeAkrRes.body.code, 'invalid_input');
+
+    // 5. explain_result ignores forged client ops_top and enforces server KB whitelist
+    globalThis.fetch = async () =>
+      new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  {
+                    text: JSON.stringify({
+                      ringkasan_eksekutif: 'Berdasarkan AKR-01, gunakan MTD-99 segera.',
+                      alasan_kombinasi_metode: 'Kombinasi MTD-99 dan MTD-01.',
+                      langkah_awal_disarankan: ['Langkah 1'],
+                      catatan_eskalasi_lci: ''
+                    })
+                  }
+                ]
+              }
+            }
+          ]
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    const spoofedMtdRes = makeMockRes();
+    await aiAssistHandler(
+      {
+        method: 'POST',
+        headers: { 'x-forwarded-for': '10.0.0.14' },
+        body: {
+          action: 'explain_result',
+          payload: {
+            deterministic_result: {
+              selected_gjl_ids: ['GJL-01'],
+              confirmed_akrs: [{ id: 'AKR-01' }],
+              ops_top: [{ mtd_id: 'MTD-99', nama: 'Metode Palsu' }]
+            }
+          }
+        }
+      },
+      spoofedMtdRes
+    );
+    assert.equal(spoofedMtdRes.statusCode, 200);
+    assert.equal(spoofedMtdRes.body.ok, false);
+    assert.equal(spoofedMtdRes.body.code, 'ai_guardrail_fallback');
+    assert.equal(spoofedMtdRes.body.fallback, true);
+  } finally {
+    globalThis.fetch = prevFetch;
+    resetRateLimitStore();
+    if (prevKey !== undefined) {
+      process.env.GEMINI_API_KEY = prevKey;
+    } else {
+      delete process.env.GEMINI_API_KEY;
+    }
+  }
+});

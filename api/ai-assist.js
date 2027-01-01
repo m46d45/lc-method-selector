@@ -13,6 +13,7 @@
  */
 
 import { readFileSync } from 'node:fs';
+import { evaluateDecision } from '../src/engine.js';
 import {
   MAX_FREE_TEXT_LENGTH,
   validateInputText,
@@ -31,6 +32,8 @@ const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000; // 1 hour
 
 const FALLBACK_MESSAGE =
   'Layanan AI asisten sementara tidak tersedia. Seluruh alur terpandu deterministik dan perhitungan rekomendasi tetap berjalan penuh tanpa hambatan.';
+const TIMEOUT_FALLBACK_MESSAGE =
+  'Permintaan ke AI asisten melebihi batas waktu (8 detik). Seluruh alur terpandu deterministik dan perhitungan rekomendasi tetap berjalan penuh tanpa hambatan.';
 
 const ipHitsMap = new Map();
 let cachedKb = null;
@@ -53,6 +56,16 @@ function getClientIp(req) {
 
 export function checkRateLimit(ip, now = Date.now()) {
   const cutoff = now - RATE_LIMIT_WINDOW_MS;
+  if (ipHitsMap.size > 500) {
+    for (const [key, timestamps] of ipHitsMap.entries()) {
+      const active = timestamps.filter((ts) => ts > cutoff);
+      if (active.length === 0) {
+        ipHitsMap.delete(key);
+      } else {
+        ipHitsMap.set(key, active);
+      }
+    }
+  }
   const existing = (ipHitsMap.get(ip) || []).filter((ts) => ts > cutoff);
   if (existing.length >= RATE_LIMIT_MAX) {
     ipHitsMap.set(ip, existing);
@@ -89,9 +102,12 @@ async function callGeminiJson(apiKey, systemInstruction, userPayload) {
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
 
   try {
-    const response = await fetch(`${GEMINI_ENDPOINT}?key=${encodeURIComponent(apiKey)}`, {
+    const response = await fetch(GEMINI_ENDPOINT, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey
+      },
       signal: controller.signal,
       body: JSON.stringify({
         system_instruction: {
@@ -253,44 +269,72 @@ function buildActionPromptAndValidator(action, payload, kb) {
       return { error: 'Payload hasil deterministik diperlukan untuk menyusun ringkasan.' };
     }
 
-    const allowedCodes = new Set();
-    const gjlIds = Array.isArray(det.selected_gjl_ids) ? det.selected_gjl_ids : [];
-    const akrs = Array.isArray(det.confirmed_akrs) ? det.confirmed_akrs : [];
-    const fils = Array.isArray(det.filosofi) ? det.filosofi : [];
-    const prnPrimer = Array.isArray(det.prn_primer) ? det.prn_primer : [];
-    const prnPendukung = Array.isArray(det.prn_pendukung) ? det.prn_pendukung : [];
-    const opsTop = Array.isArray(det.ops_top) ? det.ops_top.slice(0, 5) : [];
-    const nonOpsTop = Array.isArray(det.non_ops_top) ? det.non_ops_top.slice(0, 3) : [];
-    const escalations = Array.isArray(det.escalations) ? det.escalations : [];
-    const refIds = Array.isArray(det.ref_ids) ? det.ref_ids : [];
+    const rawGjlIds = Array.isArray(det.selected_gjl_ids) ? det.selected_gjl_ids : [];
+    const rawAkrIds = Array.isArray(det.confirmed_akr_ids)
+      ? det.confirmed_akr_ids
+      : Array.isArray(det.confirmed_akrs)
+        ? det.confirmed_akrs.map((a) => (typeof a === 'string' ? a : a?.id)).filter(Boolean)
+        : [];
 
-    if (akrs.length === 0 || opsTop.length === 0) {
-      return { error: 'Hasil deterministik belum lengkap (AKR atau metode OPS kosong).' };
+    // Recompute deterministically on the server from locked KB so client payload cannot inject fake codes/methods
+    const serverEval = evaluateDecision(kb, {
+      selectedGjlIds: rawGjlIds,
+      confirmedAkrIds: rawAkrIds
+    });
+
+    if (!serverEval.ready || serverEval.ops_top.length === 0) {
+      return { error: 'Hasil deterministik belum lengkap atau kode AKR tidak valid pada basis pengetahuan.' };
     }
 
-    for (const id of gjlIds) allowedCodes.add(id);
-    for (const a of akrs) if (a?.id) allowedCodes.add(a.id);
-    for (const f of fils) if (f?.id) allowedCodes.add(f.id);
-    for (const p of prnPrimer) allowedCodes.add(p);
-    for (const p of prnPendukung) allowedCodes.add(p);
-    for (const m of opsTop) if (m?.mtd_id) allowedCodes.add(m.mtd_id);
-    for (const m of nonOpsTop) if (m?.mtd_id) allowedCodes.add(m.mtd_id);
-    for (const r of refIds) allowedCodes.add(r);
+    let userContext = '';
+    if (payload.user_context !== undefined && payload.user_context !== null && String(payload.user_context).trim() !== '') {
+      const ctxCheck = validateInputText(String(payload.user_context), MAX_FREE_TEXT_LENGTH);
+      if (!ctxCheck.valid) {
+        return { error: `Konteks ringkas pengguna tidak valid: ${ctxCheck.error}` };
+      }
+      userContext = ctxCheck.value;
+    }
 
-    const userContext = String(payload.user_context || '').trim().slice(0, MAX_FREE_TEXT_LENGTH);
+    const refIds = serverEval.references.map((r) => r.id);
+    const allowedCodes = new Set([
+      ...serverEval.selected_gjl_ids,
+      ...serverEval.confirmed_akr_ids,
+      ...serverEval.fil_ids,
+      ...serverEval.prn_primer,
+      ...serverEval.prn_pendukung,
+      ...serverEval.ops_top.map((m) => m.mtd_id),
+      ...serverEval.non_ops_top.map((m) => m.mtd_id),
+      ...refIds
+    ]);
 
     return {
       userPayload: {
         konteks_ringkas_pengguna: userContext,
         hasil_deterministik: {
-          selected_gjl_ids: gjlIds,
-          akrs,
-          fils,
-          prn_primer: prnPrimer,
-          prn_pendukung: prnPendukung,
-          ops_top: opsTop,
-          escalations,
-          non_ops_top: nonOpsTop,
+          selected_gjl_ids: serverEval.selected_gjl_ids,
+          akrs: serverEval.confirmed_akrs.map((a) => ({
+            id: a.id,
+            ranah_lci: a.ranah_lci,
+            deskripsi_id: a.deskripsi_id
+          })),
+          fils: serverEval.filosofi.map((f) => ({ id: f.id, nama: f.nama })),
+          prn_primer: serverEval.prn_primer,
+          prn_pendukung: serverEval.prn_pendukung,
+          ops_top: serverEval.ops_top.map((m) => ({
+            mtd_id: m.mtd_id,
+            nama: m.nama,
+            skor_persen: m.skor_persen,
+            primary_hits: m.primary_hits,
+            secondary_hits: m.secondary_hits,
+            prasyarat_dan_batasan: m.prasyarat_dan_batasan
+          })),
+          escalations: serverEval.escalations,
+          non_ops_top: serverEval.non_ops_top.map((m) => ({
+            mtd_id: m.mtd_id,
+            nama: m.nama,
+            ranah: m.ranah,
+            skor_persen: m.skor_persen
+          })),
           ref_ids: refIds
         }
       },
@@ -369,11 +413,12 @@ export default async function handler(req, res) {
 
   const aiCall = await callGeminiJson(apiKey, SYSTEM_PROMPTS[action], built.userPayload);
   if (!aiCall.ok) {
+    const isTimeout = aiCall.code === 'ai_timeout';
     return res.status(200).json({
       ok: false,
-      code: aiCall.code === 'ai_timeout' ? 'ai_timeout' : 'ai_unavailable',
+      code: isTimeout ? 'ai_timeout' : 'ai_unavailable',
       fallback: true,
-      message: FALLBACK_MESSAGE
+      message: isTimeout ? TIMEOUT_FALLBACK_MESSAGE : FALLBACK_MESSAGE
     });
   }
 

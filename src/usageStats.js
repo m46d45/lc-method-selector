@@ -40,6 +40,8 @@ async function requestCounter(action, key, missingIsZero = false, onSuccess = nu
     const response = await fetch(`${API_ROOT}/${action}/${NAMESPACE}/${key}`, {
       method: 'GET',
       cache: 'no-store',
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
       signal: controller.signal
     });
     if (response.status === 404 && missingIsZero) return 0;

@@ -16,7 +16,7 @@
   --navy-soft: #e8f0f7;
   --ink: #172536;
   --ink-muted: #4b5e73;
-  --ink-light: #6b7d92;
+  --ink-light: #506275;
 
   /* LCI Triangle Semantic Palette */
   --ops: #047857;
@@ -79,6 +79,38 @@ a {
 
 a:hover {
   color: var(--accent);
+}
+
+a:focus-visible,
+button:focus-visible,
+select:focus-visible,
+.attr-details summary:focus-visible {
+  outline: 2px solid #0369a1;
+  outline-offset: 2px;
+}
+
+.selectable-card:focus-within {
+  outline: 2px solid #0369a1;
+  outline-offset: -2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0.5rem;
+  z-index: 100;
+  background: var(--navy);
+  color: #ffffff;
+  padding: 0.55rem 0.9rem;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-decoration: none;
+  box-shadow: var(--shadow-md);
+}
+
+.skip-link:focus {
+  left: 0.75rem;
 }
 
 .inline-code {
@@ -226,9 +258,15 @@ a:hover {
   transition: all 0.15s ease;
 }
 
-.step-btn:hover:not(:disabled) {
+.step-btn:hover:not(:disabled):not(.is-active) {
   border-color: var(--navy-2);
   background: var(--navy-soft);
+}
+
+.step-btn.is-active:hover:not(:disabled) {
+  background: var(--navy-2);
+  border-color: var(--navy-2);
+  color: #ffffff;
 }
 
 .step-btn:disabled {
@@ -264,7 +302,7 @@ a:hover {
 }
 
 .step-btn.is-active .step-num {
-  background: #10b981;
+  background: #047857;
   color: #ffffff;
 }
 
@@ -516,6 +554,7 @@ a:hover {
   border: 1px solid var(--border);
   background: var(--surface-subtle);
   margin: 0.85rem 0;
+  overflow-wrap: anywhere;
 }
 
 .callout--info {
@@ -670,6 +709,7 @@ a:hover {
   font-size: 0.78rem;
   color: var(--ink-light);
   margin-top: 0.2rem;
+  overflow-wrap: anywhere;
 }
 
 /* Step 2 — 5 Whys & VRK */
@@ -741,6 +781,10 @@ a:hover {
   border-radius: 4px;
 }
 
+.why-step-tag--active {
+  background: #0369a1;
+}
+
 .vrk-grid {
   display: flex;
   flex-direction: column;
@@ -796,7 +840,7 @@ a:hover {
 /* Step 3 — Filosofi & Prinsip */
 .fil-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: 0.9rem;
   margin-bottom: 1.25rem;
 }
@@ -829,7 +873,7 @@ a:hover {
 
 .prn-columns {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
   gap: 1rem;
 }
 
@@ -985,7 +1029,7 @@ a:hover {
 
 .attr-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
   gap: 0.75rem;
   margin-top: 0.75rem;
 }
@@ -996,6 +1040,7 @@ a:hover {
   border-radius: var(--radius-sm);
   padding: 0.65rem 0.8rem;
   font-size: 0.84rem;
+  overflow-wrap: anywhere;
 }
 
 .attr-item h5 {
@@ -1036,6 +1081,7 @@ a:hover {
   display: flex;
   align-items: flex-start;
   gap: 0.55rem;
+  overflow-wrap: anywhere;
 }
 
 /* Navigation Footer */
@@ -1117,6 +1163,9 @@ a:hover {
 }
 
 @media (max-width: 760px) {
+  .stepper-wrap {
+    position: static;
+  }
   .stepper-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1127,6 +1176,36 @@ a:hover {
     text-align: left;
     min-width: 100%;
   }
+  .mode-tabs {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+  .mode-tab {
+    text-align: left;
+    min-height: 40px;
+  }
+  .demo-controls {
+    width: 100%;
+  }
+  .demo-select {
+    max-width: 100%;
+    flex: 1 1 200px;
+    min-height: 38px;
+  }
+  .vrk-opt-btn,
+  .btn-sm {
+    min-height: 40px;
+    padding: 0.45rem 0.85rem;
+  }
+  .usage-stats {
+    text-align: left;
+  }
+  .toast {
+    left: 1rem;
+    right: 1rem;
+    bottom: 1rem;
+  }
 }
 
 @media (max-width: 480px) {
@@ -1135,5 +1214,8 @@ a:hover {
   }
   .topbar-inner {
     padding: 0.9rem 1rem;
+  }
+  .main-container {
+    padding: 1rem 0.85rem 2.25rem;
   }
 }

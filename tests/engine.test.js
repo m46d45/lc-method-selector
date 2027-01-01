@@ -161,3 +161,104 @@ test('Decision Trace Report (Markdown & JSON) captures full GJL -> 5 Whys -> AKR
   assert.match(traceMd, /MTD-07/);
   assert.match(traceMd, /REF-052/);
 });
+
+test('Six diverse Indonesian construction symptom scenarios produce consistent, non-empty, well-explained results', () => {
+  const scenarios = [
+    {
+      name: '1. Jadwal mingguan meleset & making-do (Kelompok A)',
+      gjls: ['GJL-01', 'GJL-02'],
+      vrkAnswers: { 'VRK-01a': 'Ya', 'VRK-02a': 'Ya' },
+      expectMethodInTop5: 'MTD-01',
+      expectEscalation: false
+    },
+    {
+      name: '2. Trade stacking & WIP menumpuk di rusun repetitif (Kelompok A+B)',
+      gjls: ['GJL-03', 'GJL-04'],
+      vrkAnswers: { 'VRK-03a': 'Ya', 'VRK-04a': 'Ya' },
+      expectMethodInTop5: 'MTD-02',
+      expectEscalation: false
+    },
+    {
+      name: '3. Alat berat mengantre & bottleneck kapasitas (Kelompok B)',
+      gjls: ['GJL-05'],
+      vrkAnswers: { 'VRK-05a': 'Ya', 'VRK-05c': 'Ya' },
+      expectMethodInTop5: 'MTD-02',
+      expectEscalation: false
+    },
+    {
+      name: '4. Material menumpuk, pasokan tak sinkron, pengadaan harga terendah (Kelompok C + COM)',
+      gjls: ['GJL-07', 'GJL-08'],
+      vrkAnswers: { 'VRK-07a': 'Ya', 'VRK-07b': 'Ya', 'VRK-08a': 'Ya' },
+      expectMethodInTop5: 'MTD-07',
+      expectEscalation: true
+    },
+    {
+      name: '5. Pekerja cari alat/material & revisi gambar telat (Kelompok C + ORG)',
+      gjls: ['GJL-09'],
+      vrkAnswers: { 'VRK-09a': 'Ya', 'VRK-09b': 'Ya' },
+      expectMethodInTop5: 'MTD-05',
+      expectEscalation: true
+    },
+    {
+      name: '6. Masalah lapangan berulang & budaya menyalahkan (Kelompok D + ORG)',
+      gjls: ['GJL-11'],
+      vrkAnswers: { 'VRK-11a': 'Ya', 'VRK-11b': 'Ya' },
+      expectMethodInTop5: 'MTD-12',
+      expectEscalation: true
+    }
+  ];
+
+  for (const sc of scenarios) {
+    const first = evaluateDecision(kb, {
+      selectedGjlIds: sc.gjls,
+      vrkAnswers: sc.vrkAnswers
+    });
+    const second = evaluateDecision(kb, {
+      selectedGjlIds: sc.gjls,
+      vrkAnswers: sc.vrkAnswers
+    });
+
+    assert.equal(first.ready, true, `${sc.name} should be ready`);
+    assert.deepEqual(first, second, `${sc.name} must be strictly deterministic across runs`);
+    assert.ok(first.confirmed_akr_ids.length >= 1, `${sc.name} must confirm >= 1 AKR`);
+    assert.ok(first.filosofi.length >= 1, `${sc.name} must activate >= 1 FIL`);
+    assert.ok(first.prn_primer.length >= 1, `${sc.name} must activate >= 1 primary PRN`);
+    assert.ok(first.ops_top.length >= 3, `${sc.name} must recommend >= 3 OPS methods`);
+    assert.ok(first.references.length >= 3, `${sc.name} must include primary references`);
+    assert.ok(
+      first.ops_top.some((m) => m.mtd_id === sc.expectMethodInTop5),
+      `${sc.name} should include ${sc.expectMethodInTop5} in top 5 OPS`
+    );
+    if (sc.expectEscalation) {
+      assert.equal(first.escalation_active, true, `${sc.name} should trigger LCI escalation`);
+      assert.ok(first.escalations.length >= 1, `${sc.name} should have ORG/COM AKR escalation`);
+    }
+
+    for (const m of first.ops_top) {
+      assert.ok(m.skor_mentah > 0 && m.skor_persen > 0, `${m.mtd_id} must have positive score`);
+      assert.ok(m.matched_principles.length > 0, `${m.mtd_id} must explain matched principles`);
+      assert.ok(m.karakteristik.trim().length > 20, `${m.mtd_id} must have clear karakteristik`);
+      assert.ok(m.proses_kerja.trim().length > 20, `${m.mtd_id} must have clear proses_kerja`);
+      assert.ok(m.prasyarat_dan_batasan.trim().length > 20, `${m.mtd_id} must have clear prasyarat`);
+    }
+  }
+});
+
+test('Every single GJL (01..12) and AKR (01..20) resolves to non-empty OPS recommendations with explanations', () => {
+  for (const g of kb.gejala) {
+    const vrks = kb.verifikasi.filter((v) => v.gjl_id === g.id);
+    assert.ok(vrks.length >= 1, `${g.id} must have VRK questions`);
+    const vrkAnswers = Object.fromEntries(vrks.map((v) => [v.id, 'Ya']));
+    const res = evaluateDecision(kb, { selectedGjlIds: [g.id], vrkAnswers });
+    assert.equal(res.ready, true, `${g.id} must resolve to ready evaluation`);
+    assert.ok(res.ops_top.length >= 3, `${g.id} must produce >= 3 OPS methods`);
+  }
+
+  for (const a of kb.akar_masalah) {
+    const res = evaluateDecision(kb, { selectedGjlIds: a.gjl_ids, confirmedAkrIds: [a.id] });
+    assert.equal(res.ready, true, `${a.id} must resolve to ready evaluation`);
+    assert.ok(res.ops_top.length >= 3, `${a.id} must produce >= 3 OPS methods`);
+    assert.ok(res.filosofi.length >= 1, `${a.id} must link to >= 1 philosophy`);
+    assert.ok(res.prn_primer.length >= 1, `${a.id} must link to >= 1 primary principle`);
+  }
+});

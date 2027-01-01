@@ -22,6 +22,8 @@ import {
 } from './usageStats.js';
 
 const MAX_FREE_TEXT = 600;
+const CLIENT_PROBE_TIMEOUT_MS = 5000;
+const CLIENT_AI_TIMEOUT_MS = 10000;
 
 const DEFAULT_GUIDED_WHY_QUESTIONS = [
   'Mengapa gejala lapangan tersebut dapat terjadi pada pelaksanaan aktual?',
@@ -86,13 +88,49 @@ const countedAnalysisKeysInPage = new Set();
 
 let toastTimer = null;
 
+function updateToastDom() {
+  const app = document.getElementById('app');
+  if (!app) return;
+  let toastEl = app.querySelector('.toast');
+  if (!state.toastMessage) {
+    if (toastEl) toastEl.remove();
+    return;
+  }
+  if (!toastEl) {
+    toastEl = document.createElement('div');
+    toastEl.className = 'toast';
+    toastEl.setAttribute('role', 'status');
+    toastEl.setAttribute('aria-live', 'polite');
+    toastEl.setAttribute('aria-atomic', 'true');
+    app.appendChild(toastEl);
+  }
+  toastEl.textContent = state.toastMessage;
+}
+
+function updateUsageStatsDom() {
+  const el = document.querySelector('.usage-stats');
+  if (!el) return;
+  el.textContent = `Pengunjung: ${formatCount(usageStats.visits)} · Analisis selesai: ${formatCount(usageStats.analyses)}`;
+}
+
+function updateAiStatusPillDom() {
+  const pill = document.getElementById('aiStatusPill');
+  if (!pill) return;
+  const aiStatusText =
+    state.aiAvailable === true
+      ? 'AI Asisten Minimal: Opsional (Siap)'
+      : 'AI Asisten Minimal: Opsional (Terkunci pada Basis Pengetahuan)';
+  pill.className = state.aiAvailable === true ? 'mode-pill mode-pill--ai-ready' : 'mode-pill';
+  pill.innerHTML = `<span class="dot" aria-hidden="true"></span>${escapeHtml(aiStatusText)}`;
+}
+
 function showToast(msg) {
   state.toastMessage = msg;
-  render();
+  updateToastDom();
   if (toastTimer) clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
     state.toastMessage = '';
-    render();
+    updateToastDom();
   }, 3200);
 }
 
@@ -112,19 +150,26 @@ function getCurrentEvaluation() {
 }
 
 async function probeAiStatus() {
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), CLIENT_PROBE_TIMEOUT_MS) : null;
   try {
-    const res = await fetch('./api/ai-assist', { method: 'GET' });
+    const res = await fetch('./api/ai-assist', {
+      method: 'GET',
+      signal: controller ? controller.signal : undefined
+    });
     if (!res.ok) {
       state.aiAvailable = false;
-      render();
+      updateAiStatusPillDom();
       return;
     }
     const data = await res.json();
     state.aiAvailable = Boolean(data && data.ai_available);
   } catch {
     state.aiAvailable = false;
+  } finally {
+    if (timer) clearTimeout(timer);
   }
-  render();
+  updateAiStatusPillDom();
 }
 
 async function callAiAssist(action, payload) {
@@ -132,10 +177,14 @@ async function callAiAssist(action, payload) {
   state.aiBanner = null;
   render();
 
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), CLIENT_AI_TIMEOUT_MS) : null;
+
   try {
     const res = await fetch('./api/ai-assist', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      signal: controller ? controller.signal : undefined,
       body: JSON.stringify({ action, payload })
     });
     const data = await res.json().catch(() => null);
@@ -158,16 +207,21 @@ async function callAiAssist(action, payload) {
     state.aiAvailable = true;
     state.aiUsed = true;
     return data.data;
-  } catch {
-    state.aiAvailable = false;
+  } catch (err) {
+    const isTimeout = err && err.name === 'AbortError';
+    if (!isTimeout) {
+      state.aiAvailable = false;
+    }
     state.aiBanner = {
       step: state.currentStep,
       type: 'warn',
-      message:
-        'Layanan AI asisten sementara tidak tersedia. Seluruh alur terpandu deterministik dan perhitungan rekomendasi tetap berjalan penuh tanpa hambatan.'
+      message: isTimeout
+        ? 'Permintaan ke AI asisten melebihi batas waktu. Seluruh alur terpandu deterministik dan perhitungan rekomendasi tetap berjalan penuh tanpa hambatan.'
+        : 'Layanan AI asisten sementara tidak tersedia. Seluruh alur terpandu deterministik dan perhitungan rekomendasi tetap berjalan penuh tanpa hambatan.'
     };
     return null;
   } finally {
+    if (timer) clearTimeout(timer);
     state.loadingAction = null;
     render();
   }
@@ -268,7 +322,7 @@ function downloadFile(filename, content, mimeType) {
 function renderAiBanner(stepNumber) {
   if (!state.aiBanner || state.aiBanner.step !== stepNumber) return '';
   return `
-    <div class="callout callout--${state.aiBanner.type || 'warn'}" role="status">
+    <div class="callout callout--${state.aiBanner.type || 'warn'}" role="status" aria-live="polite">
       <strong>Status AI Asisten:</strong> ${escapeHtml(state.aiBanner.message)}
     </div>
   `;
@@ -282,6 +336,7 @@ function renderHeader() {
   const aiPillClass = state.aiAvailable === true ? 'mode-pill mode-pill--ai-ready' : 'mode-pill';
 
   return `
+    <a href="#main-content" class="skip-link">Langsung ke konten utama</a>
     <header class="topbar">
       <div class="topbar-inner">
         <div class="brand">
@@ -298,7 +353,7 @@ function renderHeader() {
             <span class="dot" aria-hidden="true"></span>
             Mode Deterministik Aktif (100% Berbasis Literatur)
           </span>
-          <span class="${aiPillClass}">
+          <span id="aiStatusPill" class="${aiPillClass}">
             <span class="dot" aria-hidden="true"></span>
             ${escapeHtml(aiStatusText)}
           </span>
@@ -364,6 +419,7 @@ function renderStepper() {
                 class="step-btn ${state.currentStep === s.num ? 'is-active' : ''} ${s.completed ? 'is-completed' : ''}"
                 data-action="goto-step"
                 data-step="${s.num}"
+                ${state.currentStep === s.num ? 'aria-current="step"' : ''}
                 ${s.enabled ? '' : 'disabled'}
               >
                 <span class="step-num">${s.completed ? '✓' : s.num}</span>
@@ -635,20 +691,24 @@ function renderStep2() {
 
       <div class="mode-tabs" role="tablist" aria-label="Mode Penggalian 5 Whys">
         <button
+          id="tab-whys-guided"
           type="button"
           role="tab"
           class="mode-tab ${state.fiveWhysMode === 'guided' ? 'is-active' : ''}"
           aria-selected="${state.fiveWhysMode === 'guided'}"
+          aria-controls="panel-whys-content"
           data-action="set-whys-mode"
           data-mode="guided"
         >
           Mode 5 Whys Terpandu (100% Tanpa AI)
         </button>
         <button
+          id="tab-whys-interactive"
           type="button"
           role="tab"
           class="mode-tab ${state.fiveWhysMode === 'interactive' ? 'is-active' : ''}"
           aria-selected="${state.fiveWhysMode === 'interactive'}"
+          aria-controls="panel-whys-content"
           data-action="set-whys-mode"
           data-mode="interactive"
         >
@@ -658,6 +718,7 @@ function renderStep2() {
 
       ${renderAiBanner(2)}
 
+      <div id="panel-whys-content" role="tabpanel" aria-labelledby="${state.fiveWhysMode === 'guided' ? 'tab-whys-guided' : 'tab-whys-interactive'}">
       ${
         state.fiveWhysMode === 'guided'
           ? `
@@ -686,7 +747,7 @@ function renderStep2() {
               />
               <label class="field-label mt-sm" for="why-a-${idx}">
                 <span>Jawaban Kondisi Aktual Lapangan</span>
-                <span class="char-counter">${(w.answer || '').length}/${MAX_FREE_TEXT}</span>
+                <span class="char-counter" id="why-counter-${idx}">${(w.answer || '').length}/${MAX_FREE_TEXT}</span>
               </label>
               <textarea
                 id="why-a-${idx}"
@@ -744,10 +805,12 @@ function renderStep2() {
                     <span class="small muted">→ Bila Ya: ${yesAkrs.join(', ')}</span>
                   </div>
                   <div class="selectable-text">${formatInlineMarkdown(v.pertanyaan_id)}</div>
-                  <div class="vrk-actions">
+                  <div class="vrk-actions" role="group" aria-label="Jawaban dan bantuan untuk ${v.id}">
                     <button
                       type="button"
                       class="vrk-opt-btn ${currentAns === 'Ya' ? 'is-yes' : ''}"
+                      aria-pressed="${currentAns === 'Ya'}"
+                      aria-label="Ya untuk ${v.id}"
                       data-action="answer-vrk"
                       data-vrk="${v.id}"
                       data-val="Ya"
@@ -757,6 +820,8 @@ function renderStep2() {
                     <button
                       type="button"
                       class="vrk-opt-btn ${currentAns === 'Tidak' ? 'is-no' : ''}"
+                      aria-pressed="${currentAns === 'Tidak'}"
+                      aria-label="Tidak untuk ${v.id}"
                       data-action="answer-vrk"
                       data-vrk="${v.id}"
                       data-val="Tidak"
@@ -766,6 +831,7 @@ function renderStep2() {
                     <button
                       type="button"
                       class="btn btn-ghost btn-sm"
+                      aria-label="Jadikan ${v.id} sebagai pemantik 5 Whys"
                       data-action="use-vrk-in-why"
                       data-vrk="${v.id}"
                     >
@@ -774,6 +840,7 @@ function renderStep2() {
                     <button
                       type="button"
                       class="btn btn-ai btn-sm"
+                      aria-label="Minta contoh lapangan AI untuk ${v.id}"
                       data-action="ai-clarify-vrk"
                       data-vrk="${v.id}"
                       ${state.loadingAction === 'clarify_vrk' ? 'disabled' : ''}
@@ -820,9 +887,9 @@ function renderStep2() {
           ${
             state.interactiveWhys.length < 5
               ? `
-            <div class="why-card" style="border-left-color: #0284c7; background: #f8fbff;">
+            <div class="why-card" style="border-left-color: #0369a1; background: #f8fbff;">
               <div class="why-card-head">
-                <span class="why-step-tag" style="background: #0284c7;">Why ${state.interactiveWhys.length + 1} (Aktif)</span>
+                <span class="why-step-tag why-step-tag--active">Why ${state.interactiveWhys.length + 1} (Aktif)</span>
                 ${
                   state.interactiveCanStopEarly
                     ? '<span class="prn-pill prn-pill--primer">Akar sistemik sudah cukup jelas — boleh lanjut ke pemetaan AKR</span>'
@@ -842,7 +909,7 @@ function renderStep2() {
               }
               <label class="field-label mt-sm" for="interactiveWhyAnswer">
                 <span>Jawaban Anda</span>
-                <span class="char-counter">${state.interactiveDraftAnswer.length}/${MAX_FREE_TEXT}</span>
+                <span class="char-counter" id="interactiveWhyCounter">${state.interactiveDraftAnswer.length}/${MAX_FREE_TEXT}</span>
               </label>
               <textarea
                 id="interactiveWhyAnswer"
@@ -900,6 +967,7 @@ function renderStep2() {
         </div>
       `
       }
+      </div>
 
       ${
         state.aiAkrSuggestions
@@ -1306,10 +1374,11 @@ function renderStep4(evaluation) {
             Kandidat Multi-Metode Operasi Lapangan (<code>OPS</code>) — diurutkan berdasarkan dukungan terhadap prinsip teridentifikasi, lengkap dengan 8 atribut metode, prasyarat keras, keterbatasan, dan rujukan primer.
           </p>
         </div>
-        <div class="flex-row">
+        <div class="flex-row" role="group" aria-label="Tampilan jumlah metode operasi lapangan">
           <button
             type="button"
             class="btn ${!state.showAllOpsMethods ? 'btn-primary' : 'btn-secondary'} btn-sm"
+            aria-pressed="${!state.showAllOpsMethods}"
             data-action="set-ops-view"
             data-all="false"
           >
@@ -1318,6 +1387,7 @@ function renderStep4(evaluation) {
           <button
             type="button"
             class="btn ${state.showAllOpsMethods ? 'btn-primary' : 'btn-secondary'} btn-sm"
+            aria-pressed="${state.showAllOpsMethods}"
             data-action="set-ops-view"
             data-all="true"
           >
@@ -1511,17 +1581,21 @@ function render() {
   } else if (state.currentStep === 3) {
     stepHtml = evaluation.ready ? renderStep3(evaluation) : renderStep2();
   } else {
-    stepHtml = evaluation.ready && state.hasVisitedStep3 ? renderStep4(evaluation) : renderStep3(evaluation);
+    stepHtml = evaluation.ready
+      ? state.hasVisitedStep3
+        ? renderStep4(evaluation)
+        : renderStep3(evaluation)
+      : renderStep2();
   }
 
   app.innerHTML = `
     ${renderHeader()}
     ${renderStepper()}
-    <main class="main-container">
+    <main id="main-content" class="main-container" tabindex="-1">
       ${stepHtml}
     </main>
     ${renderFooter()}
-    ${state.toastMessage ? `<div class="toast" role="status">${escapeHtml(state.toastMessage)}</div>` : ''}
+    ${state.toastMessage ? `<div class="toast" role="status" aria-live="polite" aria-atomic="true">${escapeHtml(state.toastMessage)}</div>` : ''}
   `;
 }
 
@@ -1556,7 +1630,7 @@ document.addEventListener('click', async (event) => {
       }).then((value) => {
         if (value !== null) {
           usageStats.analyses = value;
-          render();
+          updateUsageStatsDom();
         } else {
           countedAnalysisKeysInPage.delete(analysisKey);
         }
@@ -1572,7 +1646,30 @@ document.addEventListener('click', async (event) => {
   }
 
   if (action === 'set-whys-mode') {
-    state.fiveWhysMode = el.dataset.mode === 'interactive' ? 'interactive' : 'guided';
+    const nextMode = el.dataset.mode === 'interactive' ? 'interactive' : 'guided';
+    if (
+      nextMode === 'guided' &&
+      state.interactiveWhys.length > 0 &&
+      !state.fiveWhys.some((w) => w.answer && w.answer.trim())
+    ) {
+      const migrated = state.interactiveWhys.map((w, idx) => ({
+        step: idx + 1,
+        question: w.question || DEFAULT_GUIDED_WHY_QUESTIONS[idx] || '',
+        answer: w.answer || '',
+        hint: ''
+      }));
+      while (migrated.length < 3) {
+        const idx = migrated.length;
+        migrated.push({
+          step: idx + 1,
+          question: DEFAULT_GUIDED_WHY_QUESTIONS[idx] || '',
+          answer: '',
+          hint: ''
+        });
+      }
+      state.fiveWhys = migrated.slice(0, 5);
+    }
+    state.fiveWhysMode = nextMode;
     render();
     return;
   }
@@ -1606,7 +1703,9 @@ document.addEventListener('click', async (event) => {
   if (action === 'answer-vrk') {
     const vrkId = el.dataset.vrk;
     const val = el.dataset.val;
-    if (state.vrkAnswers[vrkId] === val) {
+    const wasYes = state.vrkAnswers[vrkId] === 'Ya';
+    const toggledOff = state.vrkAnswers[vrkId] === val;
+    if (toggledOff) {
       delete state.vrkAnswers[vrkId];
     } else {
       state.vrkAnswers[vrkId] = val;
@@ -1615,8 +1714,8 @@ document.addEventListener('click', async (event) => {
     const vrkDerivedAkrs = resolveAkrsFromVrkAnswers(kb, state.vrkAnswers);
     const merged = new Set(state.confirmedAkrIds);
     for (const aid of vrkDerivedAkrs) merged.add(aid);
-    // If user switched VRK to "Tidak", remove AKRs exclusively tied to that VRK if no other VRK "Ya" triggers them
-    if (val === 'Tidak') {
+    // If user switched VRK to "Tidak" or toggled off "Ya", remove AKRs exclusively tied to that VRK
+    if (val === 'Tidak' || (wasYes && toggledOff)) {
       const vrkObj = kb.verifikasi.find((v) => v.id === vrkId);
       const yesAkrs =
         (vrkObj?.opsi_jawaban || []).find((o) => o.label === 'Ya')?.menuju_akr_ids || [];
@@ -1729,6 +1828,14 @@ document.addEventListener('click', async (event) => {
       state.interactiveHint = data.process_focus_hint || '';
       state.interactiveCanStopEarly = Boolean(data.can_stop_early);
       state.interactiveEarlyStopReason = data.early_stop_reason || '';
+      render();
+    } else {
+      // Deterministic fallback question so the user is never stuck repeating the same Why
+      state.interactiveCurrentQuestion =
+        DEFAULT_GUIDED_WHY_QUESTIONS[updatedWhys.length] ||
+        `Mengapa penyebab pada Why ${updatedWhys.length} dapat terjadi dalam sistem kerja proyek?`;
+      state.interactiveHint =
+        'Mode AI sedang tidak aktif. Anda dapat melanjutkan di Mode Terpandu Tanpa AI atau langsung memilih pemantik VRK & Akar Masalah (AKR) di bawah.';
       render();
     }
     return;
@@ -1846,7 +1953,25 @@ document.addEventListener('change', (event) => {
       }
     } else {
       state.selectedGjlIds = state.selectedGjlIds.filter((x) => x !== id);
+      // Clean up VRK answers & clarifications tied to the removed GJL so stale state cannot leak
+      const removedVrks = kb.verifikasi.filter((v) => v.gjl_id === id);
+      const removedYesAkrs = new Set();
+      for (const v of removedVrks) {
+        if (state.vrkAnswers[v.id] === 'Ya') {
+          const yesOpt = (v.opsi_jawaban || []).find((o) => o.label === 'Ya');
+          for (const aid of yesOpt?.menuju_akr_ids || []) removedYesAkrs.add(aid);
+        }
+        delete state.vrkAnswers[v.id];
+        delete state.vrkClarifications[v.id];
+      }
+      if (removedYesAkrs.size > 0) {
+        const remainingVrkAkrs = new Set(resolveAkrsFromVrkAnswers(kb, state.vrkAnswers));
+        state.confirmedAkrIds = state.confirmedAkrIds.filter(
+          (aid) => !removedYesAkrs.has(aid) || remainingVrkAkrs.has(aid)
+        );
+      }
     }
+    state.aiAkrSuggestions = null;
     state.aiNarrative = null;
     render();
     return;
@@ -1900,6 +2025,8 @@ document.addEventListener('input', (event) => {
     const idx = Number(el.dataset.index);
     if (state.fiveWhys[idx]) {
       state.fiveWhys[idx].answer = el.value.slice(0, MAX_FREE_TEXT);
+      const counter = document.getElementById(`why-counter-${idx}`);
+      if (counter) counter.textContent = `${state.fiveWhys[idx].answer.length}/${MAX_FREE_TEXT}`;
       const mapBtn = document.querySelector('[data-action="ai-map-whys-guided"]');
       if (mapBtn) {
         mapBtn.disabled =
@@ -1912,6 +2039,8 @@ document.addEventListener('input', (event) => {
 
   if (inputType === 'interactive-why-answer') {
     state.interactiveDraftAnswer = el.value.slice(0, MAX_FREE_TEXT);
+    const counter = document.getElementById('interactiveWhyCounter');
+    if (counter) counter.textContent = `${state.interactiveDraftAnswer.length}/${MAX_FREE_TEXT}`;
     const nextBtn = document.querySelector('[data-action="ai-five-whys-next"]');
     if (nextBtn) {
       nextBtn.disabled =
@@ -1920,11 +2049,26 @@ document.addEventListener('input', (event) => {
   }
 });
 
-// Initial render + non-blocking AI availability probe
+// Keyboard support (ArrowLeft/ArrowRight) for WAI-ARIA mode tablist in Step 2
+document.addEventListener('keydown', (event) => {
+  const tab = event.target.closest?.('[role="tab"][data-action="set-whys-mode"]');
+  if (!tab) return;
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+  event.preventDefault();
+  const nextMode = tab.dataset.mode === 'guided' ? 'interactive' : 'guided';
+  const nextBtn = document.querySelector(`[role="tab"][data-mode="${nextMode}"]`);
+  if (nextBtn) {
+    nextBtn.click();
+    const focused = document.querySelector(`[role="tab"][data-mode="${nextMode}"]`);
+    if (focused) focused.focus();
+  }
+});
+
+// Initial render + non-blocking AI availability probe & usage stats (DOM patch without resetting focus)
 render();
 probeAiStatus();
 loadUsageStats().then((stats) => {
   usageStats.visits = stats.visits;
   usageStats.analyses = stats.analyses;
-  render();
+  updateUsageStatsDom();
 });
