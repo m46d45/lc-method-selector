@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { Readable } from 'node:stream';
 import { resolveAkrsFromVrkAnswers, evaluateDecision } from '../src/engine.js';
 import {
   buildKnowledgeBaseWhitelist,
@@ -11,7 +12,18 @@ import {
   validateMapWhysToAkrOutput,
   validateExplainResultOutput
 } from '../src/validators.js';
-import aiAssistHandler, { checkRateLimit, resetRateLimitStore } from '../api/ai-assist.js';
+import aiAssistHandler, {
+  DEFAULT_MODEL_NAME,
+  DEFAULT_TIMEOUT_MS,
+  RATE_LIMIT_MAX_ENTRIES,
+  RATE_LIMIT_WINDOW_MS,
+  resolveModelName,
+  setRequestTimeoutMs,
+  checkRateLimit,
+  getRateLimitStoreSize,
+  resetRateLimitStore
+} from '../api/ai-assist.js';
+import { MAX_LOCAL_BODY_BYTES, createAiAssistMiddleware } from '../vite.config.js';
 
 const kb = JSON.parse(
   readFileSync(new URL('../data/knowledge-base.json', import.meta.url), 'utf8')
@@ -366,24 +378,47 @@ test('Serverless /api/ai-assist sends key in header, handles timeout/upstream er
     assert.equal(capturedUrl.includes('?key='), false, 'API key must never appear in query string');
     assert.equal(capturedHeaders['x-goog-api-key'], 'dummy-test-key-never-logged');
 
-    // 2. Timeout (AbortError) returns friendly ai_timeout fallback
-    globalThis.fetch = async () => {
-      const err = new Error('The operation was aborted');
-      err.name = 'AbortError';
-      throw err;
-    };
+    // 2. Real timeout using real timer and AbortSignal returns friendly ai_timeout fallback
+    setRequestTimeoutMs(40);
+    let capturedSignal = null;
+    let abortEventFired = false;
+    const tStart = Date.now();
+    globalThis.fetch = (_url, init) =>
+      new Promise((_resolve, reject) => {
+        capturedSignal = init?.signal;
+        assert.ok(capturedSignal instanceof AbortSignal, 'fetch must receive a real AbortSignal');
+        assert.equal(capturedSignal.aborted, false);
+        capturedSignal.addEventListener(
+          'abort',
+          () => {
+            abortEventFired = true;
+            const err = new Error('The operation was aborted');
+            err.name = 'AbortError';
+            reject(err);
+          },
+          { once: true }
+        );
+      });
     const timeoutRes = makeMockRes();
-    await aiAssistHandler(
-      {
-        method: 'POST',
-        headers: { 'x-forwarded-for': '10.0.0.11' },
-        body: {
-          action: 'intake_symptom',
-          payload: { text: 'Jadwal mingguan sering meleset.' }
-        }
-      },
-      timeoutRes
-    );
+    try {
+      await aiAssistHandler(
+        {
+          method: 'POST',
+          headers: { 'x-forwarded-for': '10.0.0.11' },
+          body: {
+            action: 'intake_symptom',
+            payload: { text: 'Jadwal mingguan sering meleset.' }
+          }
+        },
+        timeoutRes
+      );
+    } finally {
+      setRequestTimeoutMs(DEFAULT_TIMEOUT_MS);
+    }
+    const elapsedMs = Date.now() - tStart;
+    assert.equal(abortEventFired, true, 'Real timer must fire AbortSignal abort event');
+    assert.equal(capturedSignal.aborted, true);
+    assert.ok(elapsedMs >= 25, `Expected real timer delay >= 25ms, got ${elapsedMs}ms`);
     assert.equal(timeoutRes.statusCode, 200);
     assert.equal(timeoutRes.body.ok, false);
     assert.equal(timeoutRes.body.code, 'ai_timeout');
@@ -477,6 +512,7 @@ test('Serverless /api/ai-assist sends key in header, handles timeout/upstream er
     assert.equal(spoofedMtdRes.body.code, 'ai_guardrail_fallback');
     assert.equal(spoofedMtdRes.body.fallback, true);
   } finally {
+    setRequestTimeoutMs(DEFAULT_TIMEOUT_MS);
     globalThis.fetch = prevFetch;
     resetRateLimitStore();
     if (prevKey !== undefined) {
@@ -485,4 +521,217 @@ test('Serverless /api/ai-assist sends key in header, handles timeout/upstream er
       delete process.env.GEMINI_API_KEY;
     }
   }
+});
+
+test('GEMINI_MODEL configuration uses default gemini-3.5-flash-lite and enforces model whitelist', async () => {
+  const prevModel = process.env.GEMINI_MODEL;
+  const prevKey = process.env.GEMINI_API_KEY;
+  const prevFetch = globalThis.fetch;
+
+  function makeMockRes() {
+    return {
+      headers: {},
+      statusCode: 200,
+      body: null,
+      setHeader(k, v) {
+        this.headers[k] = v;
+        return this;
+      },
+      status(code) {
+        this.statusCode = code;
+        return this;
+      },
+      json(payload) {
+        this.body = payload;
+        return this;
+      }
+    };
+  }
+
+  try {
+    delete process.env.GEMINI_MODEL;
+    assert.equal(resolveModelName(), DEFAULT_MODEL_NAME);
+    assert.equal(DEFAULT_MODEL_NAME, 'gemini-3.5-flash-lite');
+
+    // Allowed override works
+    process.env.GEMINI_MODEL = 'gemini-2.5-flash-lite';
+    assert.equal(resolveModelName(), 'gemini-2.5-flash-lite');
+
+    let capturedUrl = '';
+    process.env.GEMINI_API_KEY = 'dummy-test-key-never-logged';
+    resetRateLimitStore();
+    globalThis.fetch = async (url) => {
+      capturedUrl = String(url);
+      return new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  {
+                    text: JSON.stringify({
+                      candidates: [
+                        { gjl_id: 'GJL-01', confidence: 'tinggi', alasan_singkat: 'Prasyarat belum siap.' }
+                      ],
+                      klarifikasi_tambahan: ''
+                    })
+                  }
+                ]
+              }
+            }
+          ]
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    };
+
+    const getAllowedRes = makeMockRes();
+    await aiAssistHandler({ method: 'GET', headers: {} }, getAllowedRes);
+    assert.equal(getAllowedRes.body.model, 'gemini-2.5-flash-lite');
+
+    const postAllowedRes = makeMockRes();
+    await aiAssistHandler(
+      {
+        method: 'POST',
+        headers: { 'x-forwarded-for': '10.0.1.1' },
+        body: { action: 'intake_symptom', payload: { text: 'Pekerjaan sering terhenti di tengah jalan.' } }
+      },
+      postAllowedRes
+    );
+    assert.equal(postAllowedRes.body.ok, true);
+    assert.equal(postAllowedRes.body.model, 'gemini-2.5-flash-lite');
+    assert.ok(capturedUrl.includes('/models/gemini-2.5-flash-lite:generateContent'));
+
+    // Disallowed / path-injection model falls back to default
+    process.env.GEMINI_MODEL = '../evil-model?foo=1';
+    assert.equal(resolveModelName(), 'gemini-3.5-flash-lite');
+
+    const getBlockedRes = makeMockRes();
+    await aiAssistHandler({ method: 'GET', headers: {} }, getBlockedRes);
+    assert.equal(getBlockedRes.body.model, 'gemini-3.5-flash-lite');
+  } finally {
+    globalThis.fetch = prevFetch;
+    resetRateLimitStore();
+    if (prevModel !== undefined) process.env.GEMINI_MODEL = prevModel;
+    else delete process.env.GEMINI_MODEL;
+    if (prevKey !== undefined) process.env.GEMINI_API_KEY = prevKey;
+    else delete process.env.GEMINI_API_KEY;
+  }
+});
+
+test('Rate limiter supports sliding-window expiry and enforces hard size cap with oldest-entry eviction on IP spikes', () => {
+  resetRateLimitStore();
+  try {
+    // 1. Sliding window expiry test
+    const t0 = 1_000_000;
+    for (let i = 0; i < 15; i += 1) {
+      assert.equal(checkRateLimit('192.0.2.1', t0 + i * 1000).allowed, true);
+    }
+    assert.equal(checkRateLimit('192.0.2.1', t0 + 20_000).allowed, false);
+
+    // After full 1-hour window passes, the same IP is allowed again
+    const afterExpiry = t0 + RATE_LIMIT_WINDOW_MS + 20_000;
+    const postExpiry = checkRateLimit('192.0.2.1', afterExpiry);
+    assert.equal(postExpiry.allowed, true);
+    assert.equal(postExpiry.remaining, 14);
+
+    // 2. High IP spike hard-cap & oldest-entry eviction test
+    resetRateLimitStore();
+    const spikeStart = 5_000_000;
+    // Exhaust ip-0 first so we can verify it gets evicted as the oldest entry
+    for (let i = 0; i < 15; i += 1) {
+      checkRateLimit('198.51.100.0', spikeStart);
+    }
+    assert.equal(checkRateLimit('198.51.100.0', spikeStart).allowed, false);
+
+    const totalDistinctIps = RATE_LIMIT_MAX_ENTRIES + 150;
+    for (let i = 1; i <= totalDistinctIps; i += 1) {
+      const res = checkRateLimit(`198.51.100.${i}`, spikeStart + i);
+      assert.equal(res.allowed, true);
+      assert.ok(
+        getRateLimitStoreSize() <= RATE_LIMIT_MAX_ENTRIES,
+        `Store size ${getRateLimitStoreSize()} exceeded cap ${RATE_LIMIT_MAX_ENTRIES}`
+      );
+    }
+
+    assert.equal(getRateLimitStoreSize(), RATE_LIMIT_MAX_ENTRIES);
+    // Most recent IP is still tracked (2nd hit -> remaining 13)
+    const recentRes = checkRateLimit(`198.51.100.${totalDistinctIps}`, spikeStart + totalDistinctIps + 1);
+    assert.equal(recentRes.allowed, true);
+    assert.equal(recentRes.remaining, 13);
+
+    // Oldest IP (198.51.100.0) was evicted, so it starts fresh (remaining 14) instead of blocked
+    const evictedRes = checkRateLimit('198.51.100.0', spikeStart + totalDistinctIps + 2);
+    assert.equal(evictedRes.allowed, true);
+    assert.equal(evictedRes.remaining, 14);
+    assert.equal(getRateLimitStoreSize(), RATE_LIMIT_MAX_ENTRIES);
+  } finally {
+    resetRateLimitStore();
+  }
+});
+
+test('Local Vite API middleware enforces 64 KiB body size limit and validates JSON payloads', async () => {
+  assert.equal(MAX_LOCAL_BODY_BYTES, 64 * 1024);
+
+  function makeMiddlewareRes() {
+    return {
+      statusCode: 200,
+      headers: {},
+      rawBody: '',
+      setHeader(name, value) {
+        this.headers[name.toLowerCase()] = value;
+      },
+      end(body = '') {
+        this.rawBody = String(body);
+      }
+    };
+  }
+
+  let handlerCalled = false;
+  let capturedReqBody = null;
+  const middleware = createAiAssistMiddleware(async (req, res) => {
+    handlerCalled = true;
+    capturedReqBody = req.body;
+    res.status(200).json({ ok: true, received: true });
+  });
+
+  // 1. Oversized body (> 64 KiB) returns HTTP 413 without calling handler
+  const oversizedChunk1 = Buffer.alloc(40 * 1024, 'a');
+  const oversizedChunk2 = Buffer.alloc(24 * 1024 + 1, 'b');
+  const oversizedReq = Readable.from([oversizedChunk1, oversizedChunk2]);
+  oversizedReq.method = 'POST';
+  oversizedReq.headers = {};
+  const oversizedRes = makeMiddlewareRes();
+  await middleware(oversizedReq, oversizedRes);
+  assert.equal(oversizedRes.statusCode, 413);
+  assert.equal(handlerCalled, false);
+  const oversizedJson = JSON.parse(oversizedRes.rawBody);
+  assert.equal(oversizedJson.ok, false);
+  assert.equal(oversizedJson.code, 'payload_too_large');
+
+  // 2. Exact 64 KiB valid JSON body passes through to handler
+  const prefix = '{"padding":"';
+  const suffix = '"}';
+  const exactPad = 'x'.repeat(MAX_LOCAL_BODY_BYTES - prefix.length - suffix.length);
+  const exactBody = `${prefix}${exactPad}${suffix}`;
+  assert.equal(Buffer.byteLength(exactBody, 'utf8'), MAX_LOCAL_BODY_BYTES);
+  const validReq = Readable.from([Buffer.from(exactBody, 'utf8')]);
+  validReq.method = 'POST';
+  validReq.headers = {};
+  const validRes = makeMiddlewareRes();
+  await middleware(validReq, validRes);
+  assert.equal(validRes.statusCode, 200);
+  assert.equal(handlerCalled, true);
+  assert.equal(capturedReqBody.padding.length, exactPad.length);
+
+  // 3. Invalid JSON within 64 KiB returns HTTP 400 invalid_json
+  handlerCalled = false;
+  const badJsonReq = Readable.from([Buffer.from('{not valid json', 'utf8')]);
+  badJsonReq.method = 'POST';
+  badJsonReq.headers = {};
+  const badJsonRes = makeMiddlewareRes();
+  await middleware(badJsonReq, badJsonRes);
+  assert.equal(badJsonRes.statusCode, 400);
+  assert.equal(handlerCalled, false);
+  assert.equal(JSON.parse(badJsonRes.rawBody).code, 'invalid_json');
 });

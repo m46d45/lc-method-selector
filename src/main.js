@@ -1,12 +1,20 @@
 import kb from '../data/knowledge-base.json';
 import {
+  HIGH_READINESS_METHODS,
+  buildReadinessNotes,
   getKnowledgeBaseSummary,
   getGejalaGrouped,
   getVerifikasiForGejala,
   getCandidateAkrsForGejala,
-  resolveAkrsFromVrkAnswers,
   evaluateDecision
 } from './engine.js';
+import {
+  resetConfirmedAkrs,
+  setConfirmedAkrsFromScenario,
+  toggleManualAkr,
+  applyVrkAnswer,
+  toggleGjlSelection
+} from './akrState.js';
 import {
   escapeHtml,
   formatInlineMarkdown,
@@ -69,11 +77,13 @@ const state = {
   vrkAnswers: {},
   vrkClarifications: {},
   confirmedAkrIds: [],
+  confirmedAkrOrigins: {},
   aiAkrSuggestions: null,
   showAllAkrs: false,
 
   // Step 4: Recommendations & AI Narrative
   showAllOpsMethods: false,
+  aiModel: '',
   aiNarrative: null,
   selectedDemoIndex: '',
   toastMessage: ''
@@ -206,6 +216,7 @@ async function callAiAssist(action, payload) {
 
     state.aiAvailable = true;
     state.aiUsed = true;
+    if (data.model) state.aiModel = data.model;
     return data.data;
   } catch (err) {
     const isTimeout = err && err.name === 'AbortError';
@@ -251,10 +262,11 @@ function resetSession() {
   state.interactiveEarlyStopReason = '';
   state.vrkAnswers = {};
   state.vrkClarifications = {};
-  state.confirmedAkrIds = [];
+  resetConfirmedAkrs(state);
   state.aiAkrSuggestions = null;
   state.showAllAkrs = false;
   state.showAllOpsMethods = false;
+  state.aiModel = '';
   state.aiNarrative = null;
   state.selectedDemoIndex = '';
   render();
@@ -277,7 +289,7 @@ function loadDemoScenario(indexStr) {
   for (const vid of scenario.vrks || []) {
     state.vrkAnswers[vid] = 'Ya';
   }
-  state.confirmedAkrIds = [...scenario.akrs];
+  setConfirmedAkrsFromScenario(kb, state, scenario.akrs, state.vrkAnswers);
   state.fiveWhysMode = 'guided';
   state.fiveWhys = [
     {
@@ -629,7 +641,8 @@ function renderStep2() {
   }
 
   const renderAkrItem = (a) => {
-    const checked = state.confirmedAkrIds.includes(a.id);
+    const vrkDerived = Boolean(state.confirmedAkrOrigins[a.id]?.vrk);
+    const checked = state.confirmedAkrIds.includes(a.id) || vrkDerived;
     const aiSuggest = aiAkrMap.get(a.id);
     return `
       <label class="selectable-card ${checked ? 'is-selected' : ''} ${aiSuggest ? 'is-ai-suggested' : ''}">
@@ -638,6 +651,8 @@ function renderStep2() {
           data-action="toggle-akr"
           data-id="${a.id}"
           ${checked ? 'checked' : ''}
+          ${vrkDerived ? 'disabled' : ''}
+          aria-disabled="${vrkDerived}"
         />
         <span class="selectable-body">
           <span class="selectable-top">
@@ -653,6 +668,11 @@ function renderStep2() {
           ${
             aiSuggest?.alasan_singkat
               ? `<span class="selectable-ref"><strong>Alasan AI:</strong> ${escapeHtml(aiSuggest.alasan_singkat)}</span>`
+              : ''
+          }
+          ${
+            vrkDerived
+              ? '<span class="selectable-ref" role="note">Dipicu jawaban VRK; ubah jawaban VRK untuk menghapus.</span>'
               : ''
           }
           <span class="selectable-ref">Rujukan: ${formatInlineMarkdown(a.rujukan_teks)}</span>
@@ -1174,6 +1194,8 @@ function renderMethodCard(m, rankIndex, evaluation, cardClass) {
     })
     .join(' ');
 
+  const readinessInfo = HIGH_READINESS_METHODS[m.mtd_id];
+
   return `
     <article class="method-card ${cardClass}">
       <div class="method-head">
@@ -1183,6 +1205,11 @@ function renderMethodCard(m, rankIndex, evaluation, cardClass) {
             <span class="code-badge">${m.mtd_id}</span>
             <span class="domain-badge domain-${m.ranah}">${m.ranah}</span>
             ${secDomains}
+            ${
+              readinessInfo
+                ? `<span class="readiness-badge">${m.mtd_id === 'MTD-13' ? 'Butuh Kesiapan BIM' : 'Butuh Fasilitas Pabrikasi'}</span>`
+                : ''
+            }
           </div>
           <h4 class="method-title">${escapeHtml(m.nama)}</h4>
         </div>
@@ -1364,6 +1391,7 @@ function renderStep4(evaluation) {
   const displayedOps = state.showAllOpsMethods ? evaluation.ops_all : evaluation.ops_top;
   const strongMethods = displayedOps.filter((m) => m.skor_persen >= 50);
   const supportingMethods = displayedOps.filter((m) => m.skor_persen < 50);
+  const activeReadinessNotes = buildReadinessNotes(displayedOps, evaluation.ops_all);
 
   return `
     <section class="panel" aria-labelledby="step4-title">
@@ -1431,6 +1459,22 @@ function renderStep4(evaluation) {
             return renderMethodCard(m, rankIdx, evaluation, '');
           })
           .join('')}
+      `
+          : ''
+      }
+
+      ${
+        activeReadinessNotes
+          ? `
+        <div class="callout callout--warn mt-md readiness-callout" role="note" aria-label="Catatan Kesiapan Implementasi">
+          <strong>Catatan Kesiapan Implementasi (Kontraktor Menengah):</strong>
+          <ul class="readiness-list">
+            ${activeReadinessNotes.items
+              .map((item) => `<li>${escapeHtml(item.catatan)}</li>`)
+              .join('')}
+          </ul>
+          <p class="readiness-alt">${escapeHtml(activeReadinessNotes.saran_alternatif)}</p>
+        </div>
       `
           : ''
       }
@@ -1529,6 +1573,11 @@ function renderStep4(evaluation) {
                     : ''
                 }
                 ${r.isbn ? `<span class="small muted">${escapeHtml(r.isbn)}</span>` : ''}
+                ${
+                  r.duplicate_of
+                    ? `<span class="small muted">Duplikat dari <code>${escapeHtml(r.duplicate_of)}</code></span>`
+                    : ''
+                }
               </div>
             </div>
           </li>
@@ -1703,27 +1752,7 @@ document.addEventListener('click', async (event) => {
   if (action === 'answer-vrk') {
     const vrkId = el.dataset.vrk;
     const val = el.dataset.val;
-    const wasYes = state.vrkAnswers[vrkId] === 'Ya';
-    const toggledOff = state.vrkAnswers[vrkId] === val;
-    if (toggledOff) {
-      delete state.vrkAnswers[vrkId];
-    } else {
-      state.vrkAnswers[vrkId] = val;
-    }
-    // Deterministically merge AKRs triggered by "Ya" answers
-    const vrkDerivedAkrs = resolveAkrsFromVrkAnswers(kb, state.vrkAnswers);
-    const merged = new Set(state.confirmedAkrIds);
-    for (const aid of vrkDerivedAkrs) merged.add(aid);
-    // If user switched VRK to "Tidak" or toggled off "Ya", remove AKRs exclusively tied to that VRK
-    if (val === 'Tidak' || (wasYes && toggledOff)) {
-      const vrkObj = kb.verifikasi.find((v) => v.id === vrkId);
-      const yesAkrs =
-        (vrkObj?.opsi_jawaban || []).find((o) => o.label === 'Ya')?.menuju_akr_ids || [];
-      for (const aid of yesAkrs) {
-        if (!vrkDerivedAkrs.includes(aid)) merged.delete(aid);
-      }
-    }
-    state.confirmedAkrIds = [...merged].sort();
+    applyVrkAnswer(kb, state, vrkId, val);
     state.aiNarrative = null;
     render();
     return;
@@ -1912,6 +1941,7 @@ document.addEventListener('click', async (event) => {
       fiveWhys: getActiveWhysForReport(),
       vrkAnswers: state.vrkAnswers,
       aiUsed: state.aiUsed,
+      aiModel: state.aiModel,
       aiNarrative: state.aiNarrative
     };
     const stamp = new Date().toISOString().slice(0, 10);
@@ -1947,30 +1977,7 @@ document.addEventListener('change', (event) => {
 
   if (action === 'toggle-gjl') {
     const id = el.dataset.id;
-    if (el.checked) {
-      if (!state.selectedGjlIds.includes(id)) {
-        state.selectedGjlIds = [...state.selectedGjlIds, id].sort();
-      }
-    } else {
-      state.selectedGjlIds = state.selectedGjlIds.filter((x) => x !== id);
-      // Clean up VRK answers & clarifications tied to the removed GJL so stale state cannot leak
-      const removedVrks = kb.verifikasi.filter((v) => v.gjl_id === id);
-      const removedYesAkrs = new Set();
-      for (const v of removedVrks) {
-        if (state.vrkAnswers[v.id] === 'Ya') {
-          const yesOpt = (v.opsi_jawaban || []).find((o) => o.label === 'Ya');
-          for (const aid of yesOpt?.menuju_akr_ids || []) removedYesAkrs.add(aid);
-        }
-        delete state.vrkAnswers[v.id];
-        delete state.vrkClarifications[v.id];
-      }
-      if (removedYesAkrs.size > 0) {
-        const remainingVrkAkrs = new Set(resolveAkrsFromVrkAnswers(kb, state.vrkAnswers));
-        state.confirmedAkrIds = state.confirmedAkrIds.filter(
-          (aid) => !removedYesAkrs.has(aid) || remainingVrkAkrs.has(aid)
-        );
-      }
-    }
+    toggleGjlSelection(kb, state, id, el.checked);
     state.aiAkrSuggestions = null;
     state.aiNarrative = null;
     render();
@@ -1979,13 +1986,7 @@ document.addEventListener('change', (event) => {
 
   if (action === 'toggle-akr') {
     const id = el.dataset.id;
-    if (el.checked) {
-      if (!state.confirmedAkrIds.includes(id)) {
-        state.confirmedAkrIds = [...state.confirmedAkrIds, id].sort();
-      }
-    } else {
-      state.confirmedAkrIds = state.confirmedAkrIds.filter((x) => x !== id);
-    }
+    toggleManualAkr(state, id, el.checked);
     state.aiNarrative = null;
     render();
     return;

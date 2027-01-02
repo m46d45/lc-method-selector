@@ -13,16 +13,74 @@ function uniqueSorted(items) {
   return [...new Set(items)].sort((a, b) => a.localeCompare(b));
 }
 
+export const HIGH_READINESS_METHODS = {
+  'MTD-13': {
+    mtd_id: 'MTD-13',
+    kesiapan: 'kesiapan BIM (model 3D/4D mutakhir, standar pertukaran data, dan koordinator BIM)',
+    catatan:
+      'MTD-13 (Lean–BIM) membutuhkan kesiapan BIM (model 3D/4D mutakhir, standar pertukaran data, dan koordinator BIM).'
+  },
+  'MTD-19': {
+    mtd_id: 'MTD-19',
+    kesiapan:
+      'fasilitas pabrikasi off-site (mitra pabrikator terkendali, penguncian desain awal, dan kapasitas angkut/crane)',
+    catatan:
+      'MTD-19 (Off-Site Prefabrication/DfMA) membutuhkan kesiapan fasilitas pabrikasi off-site (mitra pabrikator, penguncian desain awal, serta dukungan angkut/crane).'
+  }
+};
+
+export function buildReadinessNotes(opsMethods = [], fallbackPool = opsMethods) {
+  const list = Array.isArray(opsMethods) ? opsMethods : [];
+  const pool = Array.isArray(fallbackPool) && fallbackPool.length > 0 ? fallbackPool : list;
+
+  const items = [];
+  for (const m of list) {
+    const info = HIGH_READINESS_METHODS[m.mtd_id];
+    if (info) {
+      items.push({
+        mtd_id: m.mtd_id,
+        nama: m.nama,
+        kesiapan: info.kesiapan,
+        catatan: info.catatan
+      });
+    }
+  }
+
+  if (items.length === 0) {
+    return null;
+  }
+
+  const pickAlternatives = (source) =>
+    source
+      .filter((m) => !Object.prototype.hasOwnProperty.call(HIGH_READINESS_METHODS, m.mtd_id))
+      .slice(0, 3)
+      .map((m) => ({
+        mtd_id: m.mtd_id,
+        nama: m.nama,
+        skor_persen: m.skor_persen
+      }));
+
+  const primaryAlternatives = pickAlternatives(list);
+  const alternatives =
+    primaryAlternatives.length > 0 ? primaryAlternatives : pickAlternatives(pool);
+
+  const altText = alternatives.map((a) => `${a.mtd_id} — ${a.nama}`).join('; ');
+  const saran_alternatif =
+    alternatives.length > 0
+      ? `Untuk kontraktor menengah yang belum memiliki kesiapan tersebut, prioritaskan metode alternatif dari daftar hasil ini yang lebih mudah diterapkan bertahap: ${altText}.`
+      : 'Untuk kontraktor menengah yang belum memiliki kesiapan tersebut, pertimbangkan metode operasi lapangan lain yang tidak bergantung pada infrastruktur BIM atau fasilitas pabrikasi.';
+
+  return {
+    items,
+    alternatives,
+    saran_alternatif
+  };
+}
+
 function normalizeUrlForDisplay(ref) {
   if (!ref) return '';
-  let url = (ref.doi_atau_url || '').trim();
+  const url = (ref.doi_atau_url || '').trim();
   if (url) {
-    // Handle known missing closing paren in DOI URLs (e.g. ASCE DOIs) without mutating source JSON
-    const openCount = (url.match(/\(/g) || []).length;
-    const closeCount = (url.match(/\)/g) || []).length;
-    if (openCount > closeCount) {
-      url += ')'.repeat(openCount - closeCount);
-    }
     return url;
   }
   const text = ref.sitasi_apa || '';
@@ -251,11 +309,11 @@ export function evaluateDecision(kb, input = {}) {
     (input.selectedGjlIds || []).filter((id) => gjlById.has(id))
   );
 
-  // Determine confirmed AKRs: explicit confirmedAkrIds take precedence; else resolve from vrkAnswers
-  const rawAkrIds =
-    Array.isArray(input.confirmedAkrIds) && input.confirmedAkrIds.length > 0
-      ? input.confirmedAkrIds
-      : resolveAkrsFromVrkAnswers(kb, input.vrkAnswers || {});
+  // Combine manual confirmations with VRK-derived AKRs; neither source overrides the other.
+  const rawAkrIds = [
+    ...(Array.isArray(input.confirmedAkrIds) ? input.confirmedAkrIds : []),
+    ...resolveAkrsFromVrkAnswers(kb, input.vrkAnswers || {})
+  ];
 
   const confirmedAkrIds = uniqueSorted(rawAkrIds.filter((id) => akrById.has(id)));
   const confirmedAkrs = confirmedAkrIds.map((id) => akrById.get(id));
@@ -296,6 +354,7 @@ export function evaluateDecision(kb, input = {}) {
       non_ops_top: [],
       non_ops_all: [],
       all_ranked: [],
+      readiness_notes: null,
       references: []
     };
   }
@@ -526,6 +585,7 @@ export function evaluateDecision(kb, input = {}) {
   const references = [...sessionRefMap.values()].sort((a, b) =>
     a.id.localeCompare(b.id)
   );
+  const readiness_notes = buildReadinessNotes(ops_top, ops_all);
 
   return {
     ready: true,
@@ -563,6 +623,7 @@ export function evaluateDecision(kb, input = {}) {
     non_ops_top,
     non_ops_all,
     all_ranked: scoredMethods,
+    readiness_notes,
     references
   };
 }

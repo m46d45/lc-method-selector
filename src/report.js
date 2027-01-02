@@ -84,7 +84,7 @@ export function generateDecisionTraceJson(session, evaluation, kb) {
     schema_version: kb.schema_version,
     generated_at: formatWibTimestamp(new Date()),
     mode: session.aiUsed
-      ? 'Deterministik + AI Minimal (gemini-3.5-flash-lite)'
+      ? `Deterministik + AI Minimal (${session.aiModel || 'gemini-3.5-flash-lite'})`
       : 'Deterministik Murni (100% Tanpa AI)',
     konteks_proyek: (session.projectContext || '').trim() || 'Tidak disebutkan',
     keluhan_bebas: (session.freeTextSymptom || '').trim() || '',
@@ -125,6 +125,7 @@ export function generateDecisionTraceJson(session, evaluation, kb) {
           secondary_hits: m.secondary_hits,
           prasyarat_dan_batasan: m.prasyarat_dan_batasan
         })),
+        catatan_kesiapan: evaluation.readiness_notes || null,
         eskalasi_segitiga_lci: {
           aktif: evaluation.escalation_active,
           akar_masalah_lintas_ranah: evaluation.escalations || [],
@@ -146,7 +147,8 @@ export function generateDecisionTraceJson(session, evaluation, kb) {
         id: r.id,
         sitasi_apa: r.sitasi_apa,
         url_atau_doi: r.resolved_url || r.doi_atau_url || '',
-        isbn: r.isbn || ''
+        isbn: r.isbn || '',
+        ...(r.duplicate_of ? { duplicate_of: r.duplicate_of } : {})
       }))
     }
   };
@@ -243,6 +245,18 @@ export function generateDecisionTraceMarkdown(session, evaluation, kb) {
     );
   }
   lines.push('');
+
+  if (t.langkah_4_rekomendasi.catatan_kesiapan) {
+    const ck = t.langkah_4_rekomendasi.catatan_kesiapan;
+    lines.push('### Catatan Kesiapan Implementasi (Kontraktor Menengah)');
+    for (const item of ck.items || []) {
+      lines.push(`- ${item.catatan}`);
+    }
+    if (ck.saran_alternatif) {
+      lines.push(`- ${ck.saran_alternatif}`);
+    }
+    lines.push('');
+  }
 
   lines.push('## 4. Catatan Eskalasi Segitiga LCI (`ORG` / `COM`)');
   const esk = t.langkah_4_rekomendasi.eskalasi_segitiga_lci;

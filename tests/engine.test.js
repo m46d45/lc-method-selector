@@ -5,8 +5,16 @@ import {
   getKnowledgeBaseSummary,
   getGejalaGrouped,
   resolveAkrsFromVrkAnswers,
+  buildReadinessNotes,
   evaluateDecision
 } from '../src/engine.js';
+import {
+  resetConfirmedAkrs,
+  setConfirmedAkrsFromScenario,
+  toggleManualAkr,
+  applyVrkAnswer,
+  toggleGjlSelection
+} from '../src/akrState.js';
 import {
   generateDecisionTraceJson,
   generateDecisionTraceMarkdown
@@ -28,6 +36,39 @@ test('Knowledge base integrity matches locked entity counts and scoring rule', (
   assert.equal(summary.counts.metode_org, 3);
   assert.equal(summary.counts.metode_com, 2);
   assert.equal(summary.counts.referensi, 54);
+  assert.equal(kb.audit_summary.total_referensi, 54);
+
+  // Verify DOI closing parens fixed in KB and all 54 URLs have balanced parentheses
+  const refById = new Map(kb.referensi.map((r) => [r.id, r]));
+  assert.equal(
+    refById.get('REF-037').doi_atau_url,
+    'https://doi.org/10.1061/(ASCE)0733-9364(2004)130:6(780)'
+  );
+  assert.equal(
+    refById.get('REF-047').doi_atau_url,
+    'https://doi.org/10.1061/(ASCE)0733-9364(1998)124:6(480)'
+  );
+  for (const r of kb.referensi) {
+    const u = r.doi_atau_url || '';
+    const open = (u.match(/\(/g) || []).length;
+    const close = (u.match(/\)/g) || []).length;
+    assert.equal(open, close, `${r.id} has unbalanced parentheses in doi_atau_url`);
+  }
+
+  // Verify duplicate references are flagged without deleting IDs
+  assert.equal(refById.get('REF-016').duplicate_of, 'REF-001');
+  assert.equal(refById.get('REF-036').duplicate_of, 'REF-009');
+  assert.equal(refById.get('REF-048').duplicate_of, 'REF-005');
+
+  // Verify minimum primary OPS methods per principle remains >= 2
+  const opsMethods = kb.metode.filter((m) => m.fokus_lapangan);
+  for (const p of kb.prinsip) {
+    const primaryCount = opsMethods.filter((m) => (m.prn_primer || []).includes(p.id)).length;
+    assert.ok(
+      primaryCount >= kb.audit_summary.min_primary_ops_methods_per_prn,
+      `${p.id} has only ${primaryCount} primary OPS methods`
+    );
+  }
 
   assert.equal(kb.scoring_rule_deterministic.w_akr_primer, 2);
   assert.equal(kb.scoring_rule_deterministic.w_akr_pendukung, 1);
@@ -261,4 +302,188 @@ test('Every single GJL (01..12) and AKR (01..20) resolves to non-empty OPS recom
     assert.ok(res.filosofi.length >= 1, `${a.id} must link to >= 1 philosophy`);
     assert.ok(res.prn_primer.length >= 1, `${a.id} must link to >= 1 primary principle`);
   }
+});
+
+test('Round-2 KB calibration invariants hold across all 6 owner-approved cases', () => {
+  const rankOf = (res, mtdId) => res.ops_all.findIndex((m) => m.mtd_id === mtdId) + 1;
+  const gjlAllYes = (gjlId) => {
+    const vrks = kb.verifikasi.filter((v) => v.gjl_id === gjlId);
+    const vrkAnswers = Object.fromEntries(vrks.map((v) => [v.id, 'Ya']));
+    return evaluateDecision(kb, { selectedGjlIds: [gjlId], vrkAnswers });
+  };
+
+  // 1. AKR-05: MTD-02 Takt enters Top 3
+  const akr05 = evaluateDecision(kb, { selectedGjlIds: ['GJL-03'], confirmedAkrIds: ['AKR-05'] });
+  assert.ok(rankOf(akr05, 'MTD-02') >= 1 && rankOf(akr05, 'MTD-02') <= 3);
+
+  // 2. AKR-01: MTD-01 LPS ranks above MTD-13 Lean-BIM
+  const akr01 = evaluateDecision(kb, { selectedGjlIds: ['GJL-01'], confirmedAkrIds: ['AKR-01'] });
+  assert.ok(rankOf(akr01, 'MTD-01') < rankOf(akr01, 'MTD-13'));
+
+  // 3. GJL-10: MTD-09 Poka-Yoke enters Top 5
+  const gjl10 = gjlAllYes('GJL-10');
+  assert.ok(rankOf(gjl10, 'MTD-09') >= 1 && rankOf(gjl10, 'MTD-09') <= 5);
+
+  // 4. GJL-09 and AKR-11: MTD-06 Visual Management enters Top 5 of GJL-09 and rises on AKR-11
+  const gjl09 = gjlAllYes('GJL-09');
+  const akr11 = evaluateDecision(kb, { selectedGjlIds: ['GJL-09'], confirmedAkrIds: ['AKR-11'] });
+  assert.ok(rankOf(gjl09, 'MTD-06') >= 1 && rankOf(gjl09, 'MTD-06') <= 5);
+  assert.ok(rankOf(akr11, 'MTD-06') >= 1 && rankOf(akr11, 'MTD-06') <= 3);
+
+  // 5. GJL-08: MTD-08 Kanban ranks above MTD-20 Multi-Skilling
+  const gjl08 = gjlAllYes('GJL-08');
+  assert.ok(rankOf(gjl08, 'MTD-08') < rankOf(gjl08, 'MTD-20'));
+
+  // 6. GJL-12: MTD-10 Standardized Work rises into Top 3
+  const gjl12 = gjlAllYes('GJL-12');
+  assert.ok(rankOf(gjl12, 'MTD-10') >= 1 && rankOf(gjl12, 'MTD-10') <= 3);
+});
+
+test('Readiness notes appear when MTD-13 or MTD-19 is in results and suggest alternatives from results', () => {
+  // Skenario 1 includes MTD-13 in ops_top
+  const sc1 = kb.uji_telusur_skenario[0];
+  const eval1 = evaluateDecision(kb, { selectedGjlIds: sc1.gjls, confirmedAkrIds: sc1.akrs });
+  assert.ok(eval1.readiness_notes);
+  assert.ok(eval1.readiness_notes.items.some((i) => i.mtd_id === 'MTD-13'));
+  assert.match(eval1.readiness_notes.items[0].catatan, /BIM/i);
+  assert.ok(eval1.readiness_notes.alternatives.length >= 1);
+  const topIds1 = new Set(eval1.ops_top.map((m) => m.mtd_id));
+  for (const alt of eval1.readiness_notes.alternatives) {
+    assert.ok(topIds1.has(alt.mtd_id), 'Alternative must come from result list');
+    assert.notEqual(alt.mtd_id, 'MTD-13');
+    assert.notEqual(alt.mtd_id, 'MTD-19');
+  }
+
+  // AKR-09 includes MTD-19 in ops_top
+  const evalAkr09 = evaluateDecision(kb, { selectedGjlIds: ['GJL-06'], confirmedAkrIds: ['AKR-09'] });
+  assert.ok(evalAkr09.ops_top.some((m) => m.mtd_id === 'MTD-19'));
+  assert.ok(evalAkr09.readiness_notes);
+  assert.ok(evalAkr09.readiness_notes.items.some((i) => i.mtd_id === 'MTD-19'));
+  assert.match(evalAkr09.readiness_notes.items[0].catatan, /pabrikasi/i);
+  assert.ok(evalAkr09.readiness_notes.alternatives.every((a) => a.mtd_id !== 'MTD-19' && a.mtd_id !== 'MTD-13'));
+
+  // Skenario 3 has neither MTD-13 nor MTD-19 in ops_top -> readiness_notes is null
+  const sc3 = kb.uji_telusur_skenario[2];
+  const eval3 = evaluateDecision(kb, { selectedGjlIds: sc3.gjls, confirmedAkrIds: sc3.akrs });
+  assert.equal(eval3.readiness_notes, null);
+  // Expanding to ops_all triggers buildReadinessNotes if MTD-13 or MTD-19 is in ops_all
+  const expandedNotes = buildReadinessNotes(eval3.ops_all, eval3.ops_all);
+  assert.ok(expandedNotes && expandedNotes.items.length >= 1);
+
+  // Report output includes catatan_kesiapan when present
+  const reportJson = generateDecisionTraceJson(
+    { projectContext: 'Uji Kesiapan', fiveWhys: [], vrkAnswers: {}, aiUsed: false },
+    eval1,
+    kb
+  );
+  assert.ok(reportJson.trace.langkah_4_rekomendasi.catatan_kesiapan);
+  const reportMd = generateDecisionTraceMarkdown(
+    { projectContext: 'Uji Kesiapan', fiveWhys: [], vrkAnswers: {}, aiUsed: false },
+    eval1,
+    kb
+  );
+  assert.match(reportMd, /Catatan Kesiapan Implementasi/);
+});
+
+test('AKR origin tracking preserves manually selected AKRs when GJL or VRK is removed, including dual manual+VRK AKR', () => {
+  const state = {
+    selectedGjlIds: [],
+    vrkAnswers: {},
+    vrkClarifications: {},
+    confirmedAkrIds: [],
+    confirmedAkrOrigins: {}
+  };
+
+  // Select GJL-01 and manually select AKR-01
+  toggleGjlSelection(kb, state, 'GJL-01', true);
+  toggleManualAkr(state, 'AKR-01', true);
+  assert.deepEqual(state.confirmedAkrIds, ['AKR-01']);
+  assert.deepEqual(state.confirmedAkrOrigins['AKR-01'], { manual: true, vrk: false });
+
+  // Answer VRK-01a = "Ya" -> triggers AKR-01 (now manual+vrk) and AKR-02 (vrk only)
+  applyVrkAnswer(kb, state, 'VRK-01a', 'Ya');
+  assert.deepEqual(state.confirmedAkrIds, ['AKR-01', 'AKR-02']);
+  assert.deepEqual(state.confirmedAkrOrigins['AKR-01'], { manual: true, vrk: true });
+  assert.deepEqual(state.confirmedAkrOrigins['AKR-02'], { manual: false, vrk: true });
+
+  // Remove GJL-01 -> VRK-01a is cleared; AKR-02 (vrk only) is removed, AKR-01 (manual+vrk) is preserved!
+  toggleGjlSelection(kb, state, 'GJL-01', false);
+  assert.deepEqual(state.selectedGjlIds, []);
+  assert.equal(state.vrkAnswers['VRK-01a'], undefined);
+  assert.deepEqual(state.confirmedAkrIds, ['AKR-01']);
+  assert.deepEqual(state.confirmedAkrOrigins['AKR-01'], { manual: true, vrk: false });
+  assert.equal(state.confirmedAkrOrigins['AKR-02'], undefined);
+
+  // Re-select GJL-01, trigger VRK-01a = "Ya", then switch VRK-01a to "Tidak" -> AKR-01 still kept, AKR-02 removed
+  toggleGjlSelection(kb, state, 'GJL-01', true);
+  applyVrkAnswer(kb, state, 'VRK-01a', 'Ya');
+  assert.deepEqual(state.confirmedAkrIds, ['AKR-01', 'AKR-02']);
+  applyVrkAnswer(kb, state, 'VRK-01a', 'Tidak');
+  assert.deepEqual(state.confirmedAkrIds, ['AKR-01']);
+  assert.deepEqual(state.confirmedAkrOrigins['AKR-01'], { manual: true, vrk: false });
+
+  // Explicit manual uncheck removes AKR-01 cleanly
+  toggleManualAkr(state, 'AKR-01', false);
+  assert.deepEqual(state.confirmedAkrIds, []);
+  assert.equal(state.confirmedAkrOrigins['AKR-01'], undefined);
+
+  // Reset clears origins
+  toggleManualAkr(state, 'AKR-05', true);
+  resetConfirmedAkrs(state);
+  assert.deepEqual(state.confirmedAkrIds, []);
+  assert.deepEqual(state.confirmedAkrOrigins, {});
+});
+
+test('VRK-derived AKRs remain confirmed when manual origin is toggled off', () => {
+  const state = {
+    vrkAnswers: {},
+    confirmedAkrIds: [],
+    confirmedAkrOrigins: {}
+  };
+
+  applyVrkAnswer(kb, state, 'VRK-01a', 'Ya');
+  toggleManualAkr(state, 'AKR-01', true);
+  toggleManualAkr(state, 'AKR-01', false);
+
+  assert.deepEqual(state.confirmedAkrOrigins['AKR-01'], { manual: false, vrk: true });
+  assert.ok(state.confirmedAkrIds.includes('AKR-01'));
+});
+
+test('Removing manual origin preserves an AKR that is also confirmed by VRK', () => {
+  const state = {
+    vrkAnswers: {},
+    confirmedAkrIds: [],
+    confirmedAkrOrigins: {}
+  };
+
+  toggleManualAkr(state, 'AKR-01', true);
+  applyVrkAnswer(kb, state, 'VRK-01a', 'Ya');
+  toggleManualAkr(state, 'AKR-01', false);
+
+  assert.deepEqual(state.confirmedAkrOrigins['AKR-01'], { manual: false, vrk: true });
+  assert.ok(state.confirmedAkrIds.includes('AKR-01'));
+});
+
+test('Evaluation combines VRK-derived AKRs with other manually confirmed AKRs', () => {
+  const result = evaluateDecision(kb, {
+    selectedGjlIds: ['GJL-01'],
+    confirmedAkrIds: ['AKR-05'],
+    vrkAnswers: { 'VRK-01a': 'Ya' }
+  });
+
+  assert.deepEqual(result.confirmed_akr_ids, ['AKR-01', 'AKR-02', 'AKR-05']);
+});
+
+test('Demo AKR origins include every AKR derived from its VRK answers', () => {
+  const state = {
+    vrkAnswers: {},
+    confirmedAkrIds: [],
+    confirmedAkrOrigins: {}
+  };
+
+  setConfirmedAkrsFromScenario(kb, state, ['AKR-01'], { 'VRK-01a': 'Ya' });
+
+  assert.deepEqual(state.confirmedAkrIds, ['AKR-01', 'AKR-02']);
+  assert.deepEqual(state.confirmedAkrOrigins['AKR-01'], { manual: false, vrk: true });
+  assert.deepEqual(state.confirmedAkrOrigins['AKR-02'], { manual: false, vrk: true });
 });

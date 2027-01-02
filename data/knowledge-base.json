@@ -28,7 +28,7 @@
     "total_metode_ops": 16,
     "total_metode_org": 3,
     "total_metode_com": 2,
-    "total_referensi": 51,
+    "total_referensi": 54,
     "min_primary_ops_methods_per_prn": 2
   },
   "filosofi": [
@@ -820,7 +820,8 @@
         "PRN-02"
       ],
       "prn_pendukung": [
-        "PRN-07"
+        "PRN-07",
+        "PRN-09"
       ],
       "rujukan_teks": "Koskela (1999, 2004); Ballard (2000)"
     },
@@ -1267,6 +1268,7 @@
       ],
       "prn_sekunder": [
         "PRN-02",
+        "PRN-05",
         "PRN-07",
         "PRN-10",
         "PRN-14"
@@ -1367,12 +1369,12 @@
       "karakteristik": "Sistem komunikasi berbasis perangkat visual di tempat kerja agar status produksi, standar kerja, keselamatan, dan penyimpangan (*abnormalities*) langsung terbaca sekilas oleh siapa pun tanpa perlu bertanya.",
       "fitur_utama": "Papan produksi/*PPC* harian, peta zonasi & alur logistik lapangan, indikator batas stok (*min–max*), kode warna material/K3, papan *andon*/eskalasi masalah, dan standar kerja bergambar.",
       "prn_primer": [
+        "PRN-02",
         "PRN-07",
         "PRN-14",
         "PRN-15"
       ],
       "prn_sekunder": [
-        "PRN-02",
         "PRN-10",
         "PRN-11",
         "PRN-12"
@@ -1428,7 +1430,8 @@
       "prn_sekunder": [
         "PRN-03",
         "PRN-04",
-        "PRN-05"
+        "PRN-05",
+        "PRN-08"
       ],
       "konteks_kecocokan": "Material konstruksi standar yang dikonsumsi berulang dan bervolume stabil (pengikat/baut, kabel, pipa standar, *fitting*, bahan habis pakai, aksesori *finishing*).",
       "aktor_kunci": "Staf Gudang/Logistik, Mandor lapangan, Tim Pengadaan, dan Pemasok lokal.",
@@ -1450,6 +1453,7 @@
         "PRN-11"
       ],
       "prn_sekunder": [
+        "PRN-01",
         "PRN-02",
         "PRN-07",
         "PRN-14"
@@ -1479,6 +1483,7 @@
         "PRN-02",
         "PRN-04",
         "PRN-05",
+        "PRN-07",
         "PRN-15"
       ],
       "konteks_kecocokan": "Pekerjaan konstruksi berulang bernilai/berisiko tinggi (pemasangan fasad, pengecoran zona tipikal, instalasi modul MEP, pemasangan dinding/lantai) sebelum digandakan ke seluruh proyek.",
@@ -1884,7 +1889,8 @@
       "id": "REF-016",
       "sitasi_apa": "Ballard, H. G. (2000). *The Last Planner System of Production Control* [Disertasi Doktor, University of Birmingham]. https://bham-theses.eprints-hosting.org/id/eprint/4789/",
       "doi_atau_url": "https://bham-theses.eprints-hosting.org/id/eprint/4789/",
-      "isbn": ""
+      "isbn": "",
+      "duplicate_of": "REF-001"
     },
     {
       "id": "REF-017",
@@ -2004,12 +2010,13 @@
       "id": "REF-036",
       "sitasi_apa": "Liker, J. K. (2004). *The Toyota Way*. McGraw-Hill. ISBN-13: 978-0-07-139231-0 (McGraw-Hill)",
       "doi_atau_url": "",
-      "isbn": "ISBN-13: 978-0-07-139231-0"
+      "isbn": "ISBN-13: 978-0-07-139231-0",
+      "duplicate_of": "REF-009"
     },
     {
       "id": "REF-037",
       "sitasi_apa": "Tsao, C. C. Y., Tommelein, I. D., Swanlund, E. S., & Howell, G. A. (2004). Work Structuring to Achieve Integrated Product–Process Design. *Journal of Construction Engineering and Management*, 130(6), 780–789. https://doi.org/10.1061/(ASCE)0733-9364(2004)130:6(780)",
-      "doi_atau_url": "https://doi.org/10.1061/(ASCE)0733-9364(2004)130:6(780",
+      "doi_atau_url": "https://doi.org/10.1061/(ASCE)0733-9364(2004)130:6(780)",
       "isbn": ""
     },
     {
@@ -2069,14 +2076,15 @@
     {
       "id": "REF-047",
       "sitasi_apa": "Burleson, R. C., Haas, C. T., Tucker, R. L., & Stanley, A. (1998). Multiskilled Labor Utilization Strategies in Construction. *Journal of Construction Engineering and Management*, 124(6), 480–489. https://doi.org/10.1061/(ASCE)0733-9364(1998)124:6(480)",
-      "doi_atau_url": "https://doi.org/10.1061/(ASCE)0733-9364(1998)124:6(480",
+      "doi_atau_url": "https://doi.org/10.1061/(ASCE)0733-9364(1998)124:6(480)",
       "isbn": ""
     },
     {
       "id": "REF-048",
       "sitasi_apa": "Koskela, L. (1992). *CIFE Technical Report #72* (Prinsip #6). https://purl.stanford.edu/kh328xt3298",
       "doi_atau_url": "https://purl.stanford.edu/kh328xt3298",
-      "isbn": ""
+      "isbn": "",
+      "duplicate_of": "REF-005"
     },
     {
       "id": "REF-049",
@@ -2135,7 +2143,7 @@
       "bobot_prinsip_aktif": {
         "PRN-02": 2,
         "PRN-07": 2,
-        "PRN-09": 1,
+        "PRN-09": 2,
         "PRN-10": 5,
         "PRN-12": 2,
         "PRN-15": 2
@@ -2156,8 +2164,8 @@
           "mtd_id": "MTD-01",
           "nama": "Last Planner System (LPS)",
           "ranah": "OPS",
-          "skor_mentah": 24,
-          "skor_persen": 85.7,
+          "skor_mentah": 26,
+          "skor_persen": 86.7,
           "primary_hits_count": 4,
           "primary_hits": [
             "PRN-09",
@@ -2174,15 +2182,15 @@
           "mtd_id": "MTD-06",
           "nama": "Visual Management (VM)",
           "ranah": "OPS",
-          "skor_mentah": 17,
-          "skor_persen": 60.7,
-          "primary_hits_count": 2,
+          "skor_mentah": 19,
+          "skor_persen": 63.3,
+          "primary_hits_count": 3,
           "primary_hits": [
+            "PRN-02",
             "PRN-07",
             "PRN-15"
           ],
           "secondary_hits": [
-            "PRN-02",
             "PRN-10",
             "PRN-12"
           ]
@@ -2192,7 +2200,7 @@
           "nama": "Lean–BIM Production Control & Visual Coordination",
           "ranah": "OPS",
           "skor_mentah": 16,
-          "skor_persen": 57.1,
+          "skor_persen": 53.3,
           "primary_hits_count": 2,
           "primary_hits": [
             "PRN-07",
@@ -2207,7 +2215,7 @@
           "nama": "A3 Problem Solving & Structured Kaizen",
           "ranah": "OPS",
           "skor_mentah": 14,
-          "skor_persen": 50.0,
+          "skor_persen": 46.7,
           "primary_hits_count": 3,
           "primary_hits": [
             "PRN-07",
@@ -2219,19 +2227,18 @@
           ]
         },
         {
-          "mtd_id": "MTD-05",
-          "nama": "5S Workplace Organization",
+          "mtd_id": "MTD-07",
+          "nama": "Lean Logistics & Just-in-Time (JIT) Delivery",
           "ranah": "OPS",
-          "skor_mentah": 12,
-          "skor_persen": 42.9,
+          "skor_mentah": 13,
+          "skor_persen": 43.3,
           "primary_hits_count": 2,
           "primary_hits": [
             "PRN-02",
-            "PRN-07"
+            "PRN-09"
           ],
           "secondary_hits": [
-            "PRN-12",
-            "PRN-15"
+            "PRN-10"
           ]
         }
       ],
@@ -2241,7 +2248,7 @@
           "nama": "Big Room (Obeya) Colocation",
           "ranah": "ORG",
           "skor_mentah": 17,
-          "skor_persen": 60.7,
+          "skor_persen": 56.7,
           "primary_hits_count": 2,
           "primary_hits": [
             "PRN-07",
@@ -2258,7 +2265,7 @@
           "nama": "Choosing by Advantages (CBA)",
           "ranah": "ORG",
           "skor_mentah": 12,
-          "skor_persen": 42.9,
+          "skor_persen": 40.0,
           "primary_hits_count": 2,
           "primary_hits": [
             "PRN-07",
@@ -2274,7 +2281,7 @@
           "nama": "Target Value Design / Delivery (TVD)",
           "ranah": "COM",
           "skor_mentah": 10,
-          "skor_persen": 35.7,
+          "skor_persen": 33.3,
           "primary_hits_count": 1,
           "primary_hits": [
             "PRN-02"
@@ -2329,8 +2336,8 @@
           "mtd_id": "MTD-02",
           "nama": "Takt Planning and Takt Control (TPTC)",
           "ranah": "OPS",
-          "skor_mentah": 23,
-          "skor_persen": 76.7,
+          "skor_mentah": 25,
+          "skor_persen": 83.3,
           "primary_hits_count": 4,
           "primary_hits": [
             "PRN-03",
@@ -2339,6 +2346,7 @@
             "PRN-09"
           ],
           "secondary_hits": [
+            "PRN-05",
             "PRN-07"
           ]
         },
@@ -2377,6 +2385,24 @@
           ]
         },
         {
+          "mtd_id": "MTD-08",
+          "nama": "Kanban Material Pull System",
+          "ranah": "OPS",
+          "skor_mentah": 18,
+          "skor_persen": 60.0,
+          "primary_hits_count": 2,
+          "primary_hits": [
+            "PRN-07",
+            "PRN-09"
+          ],
+          "secondary_hits": [
+            "PRN-03",
+            "PRN-04",
+            "PRN-05",
+            "PRN-08"
+          ]
+        },
+        {
           "mtd_id": "MTD-03",
           "nama": "Location-Based Management System (LBMS)",
           "ranah": "OPS",
@@ -2390,23 +2416,6 @@
           ],
           "secondary_hits": [
             "PRN-04"
-          ]
-        },
-        {
-          "mtd_id": "MTD-04",
-          "nama": "Value Stream Mapping (VSM)",
-          "ranah": "OPS",
-          "skor_mentah": 17,
-          "skor_persen": 56.7,
-          "primary_hits_count": 3,
-          "primary_hits": [
-            "PRN-04",
-            "PRN-07",
-            "PRN-08"
-          ],
-          "secondary_hits": [
-            "PRN-05",
-            "PRN-13"
           ]
         }
       ],
@@ -2501,6 +2510,24 @@
       ],
       "ops_top": [
         {
+          "mtd_id": "MTD-08",
+          "nama": "Kanban Material Pull System",
+          "ranah": "OPS",
+          "skor_mentah": 27,
+          "skor_persen": 64.3,
+          "primary_hits_count": 3,
+          "primary_hits": [
+            "PRN-02",
+            "PRN-07",
+            "PRN-09"
+          ],
+          "secondary_hits": [
+            "PRN-03",
+            "PRN-05",
+            "PRN-08"
+          ]
+        },
+        {
           "mtd_id": "MTD-04",
           "nama": "Value Stream Mapping (VSM)",
           "ranah": "OPS",
@@ -2537,20 +2564,22 @@
           ]
         },
         {
-          "mtd_id": "MTD-08",
-          "nama": "Kanban Material Pull System",
+          "mtd_id": "MTD-02",
+          "nama": "Takt Planning and Takt Control (TPTC)",
           "ranah": "OPS",
-          "skor_mentah": 26,
-          "skor_persen": 61.9,
+          "skor_mentah": 23,
+          "skor_persen": 54.8,
           "primary_hits_count": 3,
           "primary_hits": [
-            "PRN-02",
-            "PRN-07",
+            "PRN-03",
+            "PRN-08",
             "PRN-09"
           ],
           "secondary_hits": [
-            "PRN-03",
-            "PRN-05"
+            "PRN-02",
+            "PRN-05",
+            "PRN-07",
+            "PRN-14"
           ]
         },
         {
@@ -2567,24 +2596,6 @@
             "PRN-14"
           ],
           "secondary_hits": []
-        },
-        {
-          "mtd_id": "MTD-02",
-          "nama": "Takt Planning and Takt Control (TPTC)",
-          "ranah": "OPS",
-          "skor_mentah": 21,
-          "skor_persen": 50.0,
-          "primary_hits_count": 3,
-          "primary_hits": [
-            "PRN-03",
-            "PRN-08",
-            "PRN-09"
-          ],
-          "secondary_hits": [
-            "PRN-02",
-            "PRN-07",
-            "PRN-14"
-          ]
         }
       ],
       "non_ops_top": [
@@ -2714,6 +2725,22 @@
           ]
         },
         {
+          "mtd_id": "MTD-09",
+          "nama": "Poka-Yoke (Mistakeproofing)",
+          "ranah": "OPS",
+          "skor_mentah": 13,
+          "skor_persen": 50.0,
+          "primary_hits_count": 2,
+          "primary_hits": [
+            "PRN-03",
+            "PRN-11"
+          ],
+          "secondary_hits": [
+            "PRN-01",
+            "PRN-14"
+          ]
+        },
+        {
           "mtd_id": "MTD-01",
           "nama": "Last Planner System (LPS)",
           "ranah": "OPS",
@@ -2741,21 +2768,6 @@
           "secondary_hits": [
             "PRN-11",
             "PRN-12"
-          ]
-        },
-        {
-          "mtd_id": "MTD-13",
-          "nama": "Lean–BIM Production Control & Visual Coordination",
-          "ranah": "OPS",
-          "skor_mentah": 11,
-          "skor_persen": 42.3,
-          "primary_hits_count": 2,
-          "primary_hits": [
-            "PRN-03",
-            "PRN-11"
-          ],
-          "secondary_hits": [
-            "PRN-01"
           ]
         }
       ],

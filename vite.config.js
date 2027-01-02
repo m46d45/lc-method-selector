@@ -1,10 +1,10 @@
 import { defineConfig } from 'vite';
 import aiAssistHandler from './api/ai-assist.js';
 
-const MAX_LOCAL_BODY_BYTES = 64 * 1024;
+export const MAX_LOCAL_BODY_BYTES = 64 * 1024;
 
-function attachAiAssistMiddleware(server) {
-  server.middlewares.use('/api/ai-assist', async (req, res) => {
+export function createAiAssistMiddleware(handlerFn = aiAssistHandler) {
+  return async (req, res) => {
     const chunks = [];
     let totalBytes = 0;
     for await (const chunk of req) {
@@ -48,8 +48,12 @@ function attachAiAssistMiddleware(server) {
         return this;
       }
     };
-    await aiAssistHandler(req, wrappedRes);
-  });
+    await handlerFn(req, wrappedRes);
+  };
+}
+
+export function attachAiAssistMiddleware(server) {
+  server.middlewares.use('/api/ai-assist', createAiAssistMiddleware());
 }
 
 function localApiMiddleware() {

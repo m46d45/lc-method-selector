@@ -455,6 +455,28 @@ select:focus-visible,
   border: 1px solid var(--com-border);
 }
 
+.readiness-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  background: var(--org-bg);
+  color: #92400e;
+  border: 1px solid var(--org-border);
+  white-space: nowrap;
+}
+
+.readiness-list {
+  margin: 0.4rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.readiness-alt {
+  margin: 0.45rem 0 0;
+}
+
 .prn-pill {
   display: inline-flex;
   align-items: center;

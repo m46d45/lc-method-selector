@@ -24,11 +24,38 @@ import {
   validateExplainResultOutput
 } from '../src/validators.js';
 
-const MODEL_NAME = 'gemini-3.5-flash-lite';
-const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent`;
-const TIMEOUT_MS = 8000;
-const RATE_LIMIT_MAX = 15;
-const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000; // 1 hour
+export const DEFAULT_MODEL_NAME = 'gemini-3.5-flash-lite';
+export const ALLOWED_MODELS = new Set([
+  'gemini-3.5-flash-lite',
+  'gemini-3.5-flash',
+  'gemini-2.5-flash-lite',
+  'gemini-2.5-flash',
+  'gemini-2.0-flash-lite',
+  'gemini-2.0-flash'
+]);
+
+export function resolveModelName(rawModel = process.env.GEMINI_MODEL) {
+  const candidate = String(rawModel || '').trim();
+  return ALLOWED_MODELS.has(candidate) ? candidate : DEFAULT_MODEL_NAME;
+}
+
+export const MODEL_NAME = resolveModelName();
+
+function buildGeminiEndpoint(modelName) {
+  return `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
+}
+
+export const DEFAULT_TIMEOUT_MS = 8000;
+let activeTimeoutMs = DEFAULT_TIMEOUT_MS;
+
+export function setRequestTimeoutMs(ms) {
+  activeTimeoutMs =
+    typeof ms === 'number' && Number.isFinite(ms) && ms > 0 ? ms : DEFAULT_TIMEOUT_MS;
+}
+
+export const RATE_LIMIT_MAX = 15;
+export const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000; // 1 hour
+export const RATE_LIMIT_MAX_ENTRIES = 500;
 
 const FALLBACK_MESSAGE =
   'Layanan AI asisten sementara tidak tersedia. Seluruh alur terpandu deterministik dan perhitungan rekomendasi tetap berjalan penuh tanpa hambatan.';
@@ -56,7 +83,12 @@ function getClientIp(req) {
 
 export function checkRateLimit(ip, now = Date.now()) {
   const cutoff = now - RATE_LIMIT_WINDOW_MS;
-  if (ipHitsMap.size > 500) {
+  const existing = (ipHitsMap.get(ip) || []).filter((ts) => ts > cutoff);
+
+  if (ipHitsMap.has(ip)) {
+    ipHitsMap.delete(ip);
+  } else if (ipHitsMap.size >= RATE_LIMIT_MAX_ENTRIES) {
+    // First remove expired entries; if still at hard cap, evict oldest entries
     for (const [key, timestamps] of ipHitsMap.entries()) {
       const active = timestamps.filter((ts) => ts > cutoff);
       if (active.length === 0) {
@@ -65,8 +97,13 @@ export function checkRateLimit(ip, now = Date.now()) {
         ipHitsMap.set(key, active);
       }
     }
+    while (ipHitsMap.size >= RATE_LIMIT_MAX_ENTRIES) {
+      const oldestKey = ipHitsMap.keys().next().value;
+      if (oldestKey === undefined) break;
+      ipHitsMap.delete(oldestKey);
+    }
   }
-  const existing = (ipHitsMap.get(ip) || []).filter((ts) => ts > cutoff);
+
   if (existing.length >= RATE_LIMIT_MAX) {
     ipHitsMap.set(ip, existing);
     return { allowed: false, remaining: 0 };
@@ -74,6 +111,10 @@ export function checkRateLimit(ip, now = Date.now()) {
   existing.push(now);
   ipHitsMap.set(ip, existing);
   return { allowed: true, remaining: RATE_LIMIT_MAX - existing.length };
+}
+
+export function getRateLimitStoreSize() {
+  return ipHitsMap.size;
 }
 
 export function resetRateLimitStore() {
@@ -97,12 +138,12 @@ const SYSTEM_PROMPTS = {
     'Anda adalah penyusun narasi teknis pada aplikasi LC Method Selector. Tugas Anda merangkai hasil keputusan mesin aturan deterministik menjadi ringkasan operasional yang jernih bagi praktisi proyek dalam bahasa Indonesia baku (gunakan istilah "konstruksi ramping", tanpa metafora). ATURAN WAJIB: (1) STRICTLY GROUNDED — hanya boleh merujuk kode GJL, AKR, FIL, PRN, MTD, dan REF yang hadir di dalam JSON masukan; (2) DILARANG menambah metode baru, mengubah peringkat, atau mengarang sitasi; (3) Wajib jelaskan bagaimana kombinasi 2-4 metode OPS teratas saling melengkapi serta sebutkan prasyarat keras utamanya; (4) Jika escalations tidak kosong, wajib isi catatan_eskalasi_lci secara eksplisit sesuai ranah ORG/COM yang terpicu; (5) Keluarkan hanya JSON valid sesuai skema: {"ringkasan_eksekutif":"...","alasan_kombinasi_metode":"...","langkah_awal_disarankan":["..."],"catatan_eskalasi_lci":"..."}.'
 };
 
-async function callGeminiJson(apiKey, systemInstruction, userPayload) {
+async function callGeminiJson(apiKey, systemInstruction, userPayload, modelName = resolveModelName()) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), activeTimeoutMs);
 
   try {
-    const response = await fetch(GEMINI_ENDPOINT, {
+    const response = await fetch(buildGeminiEndpoint(modelName), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -350,13 +391,14 @@ export default async function handler(req, res) {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
 
   const apiKey = (process.env.GEMINI_API_KEY || '').trim();
+  const modelName = resolveModelName();
 
   if (req.method === 'GET') {
     return res.status(200).json({
       ok: true,
       ai_available: Boolean(apiKey),
       status: apiKey ? 'ai_ready' : 'ai_unavailable',
-      model: MODEL_NAME
+      model: modelName
     });
   }
 
@@ -411,7 +453,7 @@ export default async function handler(req, res) {
     });
   }
 
-  const aiCall = await callGeminiJson(apiKey, SYSTEM_PROMPTS[action], built.userPayload);
+  const aiCall = await callGeminiJson(apiKey, SYSTEM_PROMPTS[action], built.userPayload, modelName);
   if (!aiCall.ok) {
     const isTimeout = aiCall.code === 'ai_timeout';
     return res.status(200).json({
@@ -437,7 +479,7 @@ export default async function handler(req, res) {
   return res.status(200).json({
     ok: true,
     code: 'ok',
-    model: MODEL_NAME,
+    model: modelName,
     remaining_quota_window: limit.remaining,
     data: validation.data
   });
